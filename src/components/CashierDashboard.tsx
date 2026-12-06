@@ -511,7 +511,7 @@ export function CashierDashboard({
       <AnimatePresence>
         {receipt && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center bg-black/75 backdrop-blur-sm p-4 safe-top safe-bottom"
             onClick={() => setReceipt(null)}
           >
             <motion.div
@@ -520,7 +520,7 @@ export function CashierDashboard({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 16 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md overflow-hidden rounded-3xl border border-emerald-400/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(16,185,129,0.4)]"
+              className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-emerald-400/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(16,185,129,0.4)]"
             >
               <div className="flex items-start justify-between border-b border-white/10 bg-gradient-to-r from-emerald-500/20 to-[#00E5FF]/10 px-5 py-4">
                 <div className="flex items-center gap-2.5">

@@ -9,7 +9,7 @@ interface ToastNotificationProps {
 
 export function ToastNotification({ toast, onDismiss }: ToastNotificationProps) {
   return (
-    <div className="pointer-events-none fixed bottom-5 inset-x-0 z-50 flex justify-center px-4">
+    <div className="pointer-events-none fixed safe-bottom-toast inset-x-0 z-50 flex justify-center px-4">
       <AnimatePresence>
         {toast && (
           <motion.div

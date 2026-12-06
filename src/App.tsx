@@ -409,7 +409,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#0B0F1E] text-slate-100 flex flex-col">
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#0B0F1E] text-slate-100 flex flex-col">
       {/* 1.6s Animated Splash Screen */}
       <AnimatePresence>
         {showSplash && (
@@ -433,7 +433,7 @@ export function App() {
       />
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 sm:px-6 pt-5 pb-14">
+      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3.5 sm:px-6 pt-5 pb-14 safe-bottom">
         {mode === 'gamer' ? (
           <motion.div
             key="gamer-view"

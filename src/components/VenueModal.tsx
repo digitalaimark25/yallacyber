@@ -164,7 +164,7 @@ export function VenueModal({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4"
+        className="fixed inset-0 z-40 flex h-[100dvh] items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4 safe-top"
         onClick={onClose}
       >
         <motion.div
@@ -174,7 +174,7 @@ export function VenueModal({
           exit={{ opacity: 0, y: 30, scale: 0.98 }}
           transition={{ duration: 0.24, ease: 'easeOut' }}
           onClick={(e) => e.stopPropagation()}
-          className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-white/15 bg-[#0B0F1E] shadow-2xl"
+          className="relative flex max-h-[calc(100dvh-env(safe-area-inset-top,0px)-0.75rem)] sm:max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border border-white/15 bg-[#0B0F1E] shadow-2xl"
         >
           {/* Modal Top Banner */}
           <div
@@ -635,7 +635,7 @@ export function VenueModal({
           </div>
 
           {/* Sticky Footer Actions */}
-          <div className="shrink-0 border-t border-white/10 bg-[#131A33]/95 px-5 py-3.5">
+          <div className="shrink-0 border-t border-white/10 bg-[#131A33]/95 px-5 pt-3.5 safe-bottom-lg">
             {step === 1 && (
               <div className="flex items-center justify-between gap-3">
                 <div className="tabular-nums">

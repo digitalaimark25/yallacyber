@@ -58,7 +58,7 @@ export function PitchCustomizerModal({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+        className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center bg-black/75 backdrop-blur-sm p-4 safe-top safe-bottom"
         onClick={onClose}
       >
         <motion.div
@@ -68,7 +68,7 @@ export function PitchCustomizerModal({
           exit={{ opacity: 0, scale: 0.94, y: 16 }}
           transition={{ duration: 0.2 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md overflow-hidden rounded-3xl border border-[#A855F7]/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(168,85,247,0.4)]"
+          className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-[#A855F7]/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(168,85,247,0.4)]"
         >
           <div className="flex items-start justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-[#A855F7]/20 to-[#00E5FF]/10 px-5 py-4">
             <div className="flex items-center gap-2.5">

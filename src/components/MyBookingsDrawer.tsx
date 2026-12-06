@@ -53,7 +53,7 @@ export function MyBookingsDrawer({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex h-[100dvh] justify-end bg-black/70 backdrop-blur-sm"
           onClick={onClose}
         >
           <motion.aside
@@ -63,10 +63,10 @@ export function MyBookingsDrawer({
             exit={{ x: lang === 'ar' ? '-100%' : '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 300 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-md flex-col border-s border-white/12 bg-[#0B0F1E] shadow-2xl"
+            className="flex h-[100dvh] w-full max-w-md flex-col border-s border-white/12 bg-[#0B0F1E] shadow-2xl"
           >
             {/* Top Bar */}
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#131A33]/90 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-white/10 bg-[#131A33]/90 px-5 pb-4 pt-4 safe-top">
               <div className="flex items-center gap-2">
                 <Ticket className="h-5 w-5 text-[#00E5FF]" />
                 <h2 className="text-lg font-black text-white">{t.myBookingsBtn}</h2>
@@ -82,7 +82,7 @@ export function MyBookingsDrawer({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-6">
+            <div className="flex-1 overflow-y-auto p-5 safe-bottom-lg space-y-6">
               {/* Simulated Logged-In Gamer Profile & Loyalty Card */}
               <section className="rounded-3xl border border-[#00E5FF]/30 bg-gradient-to-br from-[#131A33] via-[#151D3B] to-[#231445] p-4 space-y-3.5 shadow-[0_10px_30px_-12px_rgba(0,229,255,0.28)]">
                 <div className="flex items-center justify-between gap-3">

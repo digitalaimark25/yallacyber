@@ -39,9 +39,9 @@ export function LocationFilter({
   const subAreas = currentDistrict?.subAreas ?? [];
 
   return (
-    <section aria-label="Location and feature filters" className="space-y-3">
+    <section aria-label="Location and feature filters" className="w-full max-w-full min-w-0 space-y-3">
       {/* Search Bar */}
-      <div className="relative">
+      <div className="relative w-full">
         <Search className="pointer-events-none absolute top-1/2 -translate-y-1/2 start-3.5 h-4 w-4 text-slate-400" />
         <input
           id="input-venue-search"
@@ -64,7 +64,7 @@ export function LocationFilter({
       </div>
 
       {/* Level 1: Main Cairo Districts */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+      <div className="flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x pb-0.5">
         {CAIRO_DISTRICTS.map((district) => {
           const active = selectedDistrict === district.id;
           return (
@@ -95,9 +95,9 @@ export function LocationFilter({
             animate={{ opacity: 1, height: 'auto', y: 0 }}
             exit={{ opacity: 0, height: 0, y: -4 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="overflow-hidden"
+            className="w-full max-w-full overflow-hidden"
           >
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl border border-[#00E5FF]/15 bg-[#131A33]/70 p-2">
+            <div className="flex w-full max-w-full min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x rounded-2xl border border-[#00E5FF]/15 bg-[#131A33]/70 p-2">
               {subAreas.map((sub) => {
                 const active = selectedSubArea === sub.id;
                 return (
@@ -122,7 +122,7 @@ export function LocationFilter({
       </AnimatePresence>
 
       {/* Quick Feature Filter Chips */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5">
+      <div className="flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x pt-0.5">
         {FEATURE_CHIPS.map((chip) => {
           const active = activeFeatures.includes(chip.id);
           const Icon = FEATURE_ICONS[chip.id];

@@ -19,7 +19,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.03 }}
       transition={{ duration: 0.32, ease: 'easeOut' }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0B0F1E] px-6 select-none overflow-hidden"
+      className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col items-center justify-center bg-[#0B0F1E] px-6 safe-top safe-bottom select-none overflow-hidden"
       dir="ltr"
     >
       {/* Subtle radial ambient glow behind logo */}
