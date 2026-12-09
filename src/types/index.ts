@@ -1,5 +1,5 @@
 export type Language = 'ar' | 'en';
-export type AppMode = 'gamer' | 'cashier';
+export type ActiveTab = 'explore' | 'bookings' | 'portal';
 
 export type DistrictId =
   | 'all'
@@ -13,7 +13,8 @@ export type FeatureFilterId = 'ps5' | 'vip' | 'available' | 'hz120';
 
 export type AmenityId = 'ac' | 'soundproof' | 'snacks' | 'shisha' | 'nonsmoking';
 
-export type PlayerCount = 1 | 2 | 4;
+export type ControllerCount = 2 | 4;
+export type PlayMode = 'single' | 'multi';
 export type BookingDuration = 1 | 2 | 3 | 'open';
 export type ReservationStatus = 'incoming' | 'active' | 'completed';
 
@@ -94,8 +95,8 @@ export interface BookingRecord {
   roomLabelEn: string;
   roomLabelAr: string;
   consoleLabel: string;
-  playerCount: PlayerCount;
-  playMode: 'single' | 'multi';
+  controllerCount: ControllerCount;
+  playMode: PlayMode;
   timeSlot: string;
   duration: BookingDuration;
   hourlyRateEgp: number;

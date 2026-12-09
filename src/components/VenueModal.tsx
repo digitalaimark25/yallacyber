@@ -17,7 +17,6 @@ import {
   Sparkles,
   Star,
   User,
-  Users,
   VolumeX,
   X,
 } from 'lucide-react';
@@ -28,9 +27,10 @@ import type {
   AmenityId,
   BookingDuration,
   BookingRecord,
+  ControllerCount,
   GamerProfile,
   Language,
-  PlayerCount,
+  PlayMode,
   RoomOption,
   Venue,
 } from '../types';
@@ -113,7 +113,7 @@ export function VenueModal({
   const t = getCopy(lang);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedRoomId, setSelectedRoomId] = useState<string>('');
-  const [playerCount, setPlayerCount] = useState<PlayerCount>(2);
+  const [playMode, setPlayMode] = useState<PlayMode>('single');
   const [timeSlotIdx, setTimeSlotIdx] = useState<number>(0);
   const [duration, setDuration] = useState<BookingDuration>(2);
   const [confirmedBooking, setConfirmedBooking] = useState<BookingRecord | null>(null);
@@ -124,7 +124,7 @@ export function VenueModal({
   const activeRoom: RoomOption =
     venue.rooms.find((r) => r.id === selectedRoomId) ?? venue.rooms[0];
 
-  const playMode: 'single' | 'multi' = playerCount === 1 ? 'single' : 'multi';
+  const controllerCount: ControllerCount = playMode === 'single' ? 2 : 4;
   const hourlyRate =
     playMode === 'single' ? activeRoom.singlePriceEgp : activeRoom.multiPriceEgp;
   const isOpenTime = duration === 'open';
@@ -144,7 +144,7 @@ export function VenueModal({
       roomLabelEn: activeRoom.nameEn,
       roomLabelAr: activeRoom.nameAr,
       consoleLabel: activeRoom.console,
-      playerCount,
+      controllerCount,
       playMode,
       timeSlot: slots[timeSlotIdx],
       duration,
@@ -319,7 +319,7 @@ export function VenueModal({
                           <div className="mt-3 grid grid-cols-2 gap-2 text-xs tabular-nums">
                             <div className="rounded-xl bg-[#0B0F1E]/75 px-2.5 py-1.5 border border-white/8">
                               <span className="block text-[10px] text-slate-400">
-                                {t.singleRate}
+                                {t.singleControllersTitle}
                               </span>
                               <span className="font-black text-white">
                                 {room.singlePriceEgp}{' '}
@@ -328,7 +328,7 @@ export function VenueModal({
                             </div>
                             <div className="rounded-xl bg-[#0B0F1E]/75 px-2.5 py-1.5 border border-white/8">
                               <span className="block text-[10px] text-slate-400">
-                                {t.multiRate}
+                                {t.multiControllersTitle}
                               </span>
                               <span className="font-black text-white">
                                 {room.multiPriceEgp}{' '}
@@ -341,35 +341,40 @@ export function VenueModal({
                     })}
                   </div>
 
-                  {/* Number of Players Selector (1 / 2 / 4) */}
+                  {/* Controllers Selector: Single (2 Controllers) vs Multi (4 Controllers) */}
                   <div className="space-y-2 pt-1">
                     <label className="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                      <Users className="h-4 w-4 text-[#00E5FF]" />
-                      {t.playerCountLabel}
+                      <Gamepad2 className="h-4 w-4 text-[#00E5FF]" />
+                      {t.controllerCountLabel}
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {([1, 2, 4] as const).map((count) => {
-                        const selected = playerCount === count;
-                        const rateType = count === 1 ? t.singleRate : t.multiRate;
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {(['single', 'multi'] as const).map((tier) => {
+                        const selected = playMode === tier;
                         const rateVal =
-                          count === 1 ? activeRoom.singlePriceEgp : activeRoom.multiPriceEgp;
+                          tier === 'single'
+                            ? activeRoom.singlePriceEgp
+                            : activeRoom.multiPriceEgp;
+                        const label =
+                          tier === 'single'
+                            ? t.singleControllersTitle
+                            : t.multiControllersTitle;
                         return (
                           <button
-                            key={count}
-                            id={`players-${count}`}
+                            key={tier}
+                            id={`controllers-${tier}`}
                             type="button"
-                            onClick={() => setPlayerCount(count)}
-                            className={`rounded-2xl border p-3 text-center transition-all cursor-pointer ${
+                            onClick={() => setPlayMode(tier)}
+                            className={`rounded-2xl border p-3.5 text-center transition-all cursor-pointer ${
                               selected
-                                ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-white shadow-[0_0_16px_rgba(0,229,255,0.28)]'
+                                ? tier === 'multi'
+                                  ? 'border-[#A855F7] bg-[#A855F7]/20 text-white shadow-[0_0_18px_rgba(168,85,247,0.32)]'
+                                  : 'border-[#00E5FF] bg-[#00E5FF]/15 text-white shadow-[0_0_18px_rgba(0,229,255,0.28)]'
                                 : 'border-white/10 bg-[#131A33] text-slate-300 hover:border-white/25'
                             }`}
                           >
-                            <div className="text-xs sm:text-sm font-black">
-                              {t.playerCountOption(count)}
-                            </div>
-                            <div className="mt-0.5 text-[11px] font-bold text-[#00E5FF] tabular-nums">
-                              {rateType} • {rateVal} {t.egpPerHr}
+                            <div className="text-xs sm:text-sm font-black">{label}</div>
+                            <div className="mt-1 text-xs font-bold text-[#00E5FF] tabular-nums">
+                              {rateVal} {t.egpPerHr}
                             </div>
                           </button>
                         );
@@ -420,11 +425,11 @@ export function VenueModal({
 
             {step === 2 && (
               <div className="space-y-5">
-                {/* Summary of Selected Room & Players */}
+                {/* Summary of Selected Room & Controllers */}
                 <div className="flex items-center justify-between rounded-2xl border border-[#00E5FF]/25 bg-[#131A33] p-4">
                   <div>
                     <div className="text-xs font-bold text-[#00E5FF]">
-                      {activeRoom.console} • {t.playerCountTag(playerCount)}
+                      {activeRoom.console} • {t.controllerTierTag(playMode)}
                     </div>
                     <div className="text-base font-extrabold text-white">
                       {lang === 'ar' ? activeRoom.nameAr : activeRoom.nameEn}
@@ -590,7 +595,7 @@ export function VenueModal({
                               : confirmedBooking.roomLabelEn}
                           </span>
                           <span className="text-[11px] text-[#00E5FF] font-bold">
-                            {t.playerCountTag(confirmedBooking.playerCount)}
+                            {t.controllerTierTag(confirmedBooking.playMode)}
                           </span>
                         </div>
                         <div className="rounded-xl bg-[#0B0F1E]/75 p-2.5 border border-white/8">
@@ -640,7 +645,7 @@ export function VenueModal({
               <div className="flex items-center justify-between gap-3">
                 <div className="tabular-nums">
                   <span className="block text-[11px] text-slate-400">
-                    {t.hourlyRateLabel} ({t.playerCountOption(playerCount)})
+                    {t.hourlyRateLabel} ({t.controllerTierTag(playMode)})
                   </span>
                   <span className="text-lg font-black text-white">
                     {hourlyRate} <span className="text-xs text-[#00E5FF]">{t.egpPerHr}</span>

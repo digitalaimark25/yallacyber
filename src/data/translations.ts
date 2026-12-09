@@ -1,17 +1,18 @@
-import type { AmenityId, BookingDuration, FeatureFilterId, Language, PlayerCount } from '../types';
+import type { AmenityId, BookingDuration, FeatureFilterId, Language, PlayMode } from '../types';
 
 export const TRANSLATIONS = {
   ar: {
     brandSubtitle: 'بلايستيشن لاونج وحجز فوري في القاهرة',
-    heroTitle: 'احجز مكانك',
-    heroHighlight: 'في أقرب سايبر ليك',
-    heroSubtitle: 'من غير مكالمات ولا انتظار على الفاضي — شوف الأجهزة الفاضية دلوقتي واحجز في ثواني.',
-    gamerMode: 'وضع اللاعب',
-    cashierMode: 'حجوزات المكان',
-    myBookingsBtn: 'حجوزاتي',
+    // Bottom Navigation
+    navExplore: 'استكشف',
+    navBookings: 'حجوزاتي',
+    navPortal: 'بوابة المكان',
+    // Header & Demo Tools
+    demoToolsTitle: 'أدوات العرض',
     replayIntro: 'إعادة الإنترو',
-    pitchCustomizer: 'تخصيص العرض',
+    pitchCustomizer: 'تخصيص العرض للعميل',
     searchPlaceholder: 'دوّر باسم السايبر أو المنطقة...',
+    filtersLabel: 'فلاتر',
     availableNow: 'فاضي دلوقتي',
     vipRooms: 'أوض VIP',
     startingFrom: 'يبدأ من',
@@ -24,13 +25,12 @@ export const TRANSLATIONS = {
         : n === 1
           ? 'جهاز واحد فاضي دلوقتي'
           : `${n} أجهزة فاضية دلوقتي`,
-    bookNow: 'احجز مكانك',
-    featuredBadge: 'الأقرب والمميز',
-    pitchLiveBadge: 'نسخة العرض المباشر',
+    bookNow: 'احجز',
     noResultsTitle: 'مفيش سايبر مطابق للفلتر ده دلوقتي',
     noResultsSub: 'جرّب تغيّر المنطقة أو تشيل فلتر من الفلاتر اللي فوق.',
     resetFilters: 'رجّع كل القاهرة',
-    // Gamer Account & My Bookings Drawer
+    // Gamer Account & My Bookings Tab
+    myBookingsBtn: 'حجوزاتي',
     loggedInAs: 'مسجّل دخول باسم',
     loyaltyPointsLabel: 'نقاط الولاء',
     loyaltyRewardNote: (remaining: number) =>
@@ -41,22 +41,21 @@ export const TRANSLATIONS = {
     pastHistoryTitle: 'سجل جلساتك اللي فاتت',
     noActiveBookings: 'معندكش حجز نشط دلوقتي — اختار سايبر واحجز في ثواني!',
     ptsSuffix: 'نقطة',
-    // Venue Modal
+    // Venue Modal & Controller Count
     hardwareSpecs: 'الأجهزة والشاشات',
     roomPricing: 'الأوض والأسعار (ساعة)',
     singleRate: 'سنجل',
     multiRate: 'مالتي',
     installedGames: 'الألعاب الموجودة',
     amenities: 'الخدمات والمميزات',
-    instantBooking: 'حجز فوري في 3 خطوات',
-    step1Title: 'اختار الأوضة والعدد',
+    step1Title: 'الأوضة والدراعات',
     step2Title: 'الوقت والمدة',
     step3Title: 'حجزك تمام ✅',
-    playerCountLabel: 'عدد الأفراد',
-    playerCountOption: (c: PlayerCount) =>
-      c === 1 ? 'فردي' : c === 2 ? 'ثنائي' : '4 أفراد',
-    playerCountTag: (c: PlayerCount) =>
-      c === 1 ? 'فردي (Single)' : c === 2 ? '2 أفراد (Multi)' : '4 أفراد (Multi)',
+    controllerCountLabel: 'عدد الدراعات',
+    singleControllersTitle: 'سنجل (2 دراع)',
+    multiControllersTitle: 'مالتي (4 دراعات)',
+    controllerTierTag: (mode: PlayMode) =>
+      mode === 'single' ? 'سنجل • 2 دراع' : 'مالتي • 4 دراعات',
     pickTimeSlot: 'اختار الميعاد',
     pickDuration: 'المدة',
     openTimeLabel: 'وقت مفتوح ∞',
@@ -77,8 +76,8 @@ export const TRANSLATIONS = {
     backBtn: 'رجوع',
     bookingConfirmedTitle: 'حجزك تمام ✅',
     bookingConfirmedSub: 'ورّي الـ QR ده للكاشير أول ما توصل ومكانك مستنيك!',
-    bookingSyncedNote: 'الحجز اتبعت أوتوماتيك على بوابة حجوزات المكان دلوقتي',
-    viewInCashier: 'شوفه في حجوزات المكان',
+    bookingSyncedNote: 'الحجز اتبعت أوتوماتيك على بوابة المكان دلوقتي',
+    viewInCashier: 'شوفه في بوابة المكان',
     doneBtn: 'تمام، ارجع للسايبرات',
     bookingCodeLabel: 'كود الحجز',
     // Reservations-Only Cafe Portal
@@ -116,20 +115,19 @@ export const TRANSLATIONS = {
     subAreaPlaceholder: 'مثلاً: الكوربة / عباس العقاد',
     applyPitchBtn: 'طبّق التخصيص فوراً',
     resetPitchBtn: 'رجّع الافتراضي',
-    statsVenues: (n: number) => `${n} سايبر متاح`,
-    statsOpenNow: (n: number) => `${n} جهاز فاضي دلوقتي`,
   },
   en: {
     brandSubtitle: 'Cairo PlayStation Lounge Instant Booking',
-    heroTitle: 'Reserve Your Spot',
-    heroHighlight: 'at Cairo’s Best PS Lounges',
-    heroSubtitle: 'No phone calls, no waiting — see live open consoles and lock your seat in seconds.',
-    gamerMode: 'Gamer View',
-    cashierMode: 'Cafe Portal',
-    myBookingsBtn: 'My Bookings',
+    // Bottom Navigation
+    navExplore: 'Explore',
+    navBookings: 'Bookings',
+    navPortal: 'Cafe Portal',
+    // Header & Demo Tools
+    demoToolsTitle: 'Demo Tools',
     replayIntro: 'Replay Intro',
     pitchCustomizer: 'Pitch Customizer',
     searchPlaceholder: 'Search PlayStation lounge or area...',
+    filtersLabel: 'Filters',
     availableNow: 'Available Now',
     vipRooms: 'VIP Rooms',
     startingFrom: 'From',
@@ -142,13 +140,12 @@ export const TRANSLATIONS = {
         : n === 1
           ? '1 Console Open Now'
           : `${n} Consoles Open Now`,
-    bookNow: 'Reserve Your Spot',
-    featuredBadge: 'Top Rated Nearby',
-    pitchLiveBadge: 'Live Pitch Preview',
+    bookNow: 'Book',
     noResultsTitle: 'No lounges match your filters right now',
     noResultsSub: 'Try switching the neighborhood or clearing one of the quick filters.',
     resetFilters: 'Show All Cairo',
-    // Gamer Account & My Bookings Drawer
+    // Gamer Account & My Bookings Tab
+    myBookingsBtn: 'My Bookings',
     loggedInAs: 'Logged in as',
     loyaltyPointsLabel: 'Loyalty Points',
     loyaltyRewardNote: (remaining: number) =>
@@ -159,22 +156,21 @@ export const TRANSLATIONS = {
     pastHistoryTitle: 'Past Session History',
     noActiveBookings: 'No active reservation right now — pick a lounge and book in seconds!',
     ptsSuffix: 'pts',
-    // Venue Modal
+    // Venue Modal & Controller Count
     hardwareSpecs: 'Hardware & Screens',
     roomPricing: 'Rooms & Hourly Rates',
     singleRate: 'Single',
     multiRate: 'Multi',
     installedGames: 'Installed Games Library',
     amenities: 'Venue Amenities',
-    instantBooking: '3-Step Instant Booking',
-    step1Title: 'Room & Players',
+    step1Title: 'Room & Controllers',
     step2Title: 'Time & Duration',
     step3Title: 'Booking Confirmed ✅',
-    playerCountLabel: 'Number of Players',
-    playerCountOption: (c: PlayerCount) =>
-      c === 1 ? '1 Player' : c === 2 ? '2 Players' : '4 Players',
-    playerCountTag: (c: PlayerCount) =>
-      c === 1 ? '1 Player - Single' : c === 2 ? '2 Players - Multi' : '4 Players - Multi',
+    controllerCountLabel: 'Controllers',
+    singleControllersTitle: 'Single (2 Controllers)',
+    multiControllersTitle: 'Multi (4 Controllers)',
+    controllerTierTag: (mode: PlayMode) =>
+      mode === 'single' ? 'Single • 2 Controllers' : 'Multi • 4 Controllers',
     pickTimeSlot: 'Pick Time Slot',
     pickDuration: 'Duration',
     openTimeLabel: 'Open Time ∞',
@@ -228,8 +224,6 @@ export const TRANSLATIONS = {
     subAreaPlaceholder: 'e.g., El Korba / Abbas El Akkad',
     applyPitchBtn: 'Apply Live Preview',
     resetPitchBtn: 'Reset Default',
-    statsVenues: (n: number) => `${n} Lounges`,
-    statsOpenNow: (n: number) => `${n} Open Now`,
   },
 } as const;
 

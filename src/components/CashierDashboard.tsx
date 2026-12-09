@@ -295,7 +295,7 @@ export function CashierDashboard({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0B0F1E]/80 px-3 py-1 text-xs font-bold text-slate-200">
                       <Users className="h-3.5 w-3.5 text-[#00E5FF]" />
-                      {t.playerCountTag(res.playerCount)}
+                      {t.controllerTierTag(res.playMode)}
                     </span>
 
                     {res.duration === 'open' ? (
@@ -395,7 +395,7 @@ export function CashierDashboard({
                       <div className="flex items-center justify-between text-[11px] text-slate-400">
                         <span>{t.elapsedTime}</span>
                         <span>
-                          {t.playerCountTag(res.playerCount)} • {res.hourlyRateEgp}{' '}
+                          {t.controllerTierTag(res.playMode)} • {res.hourlyRateEgp}{' '}
                           {t.egpPerHr}
                         </span>
                       </div>
@@ -472,7 +472,7 @@ export function CashierDashboard({
                         {lang === 'ar' ? res.roomLabelAr : res.roomLabelEn}
                       </span>
                       <span>•</span>
-                      <span>{t.playerCountTag(res.playerCount)}</span>
+                      <span>{t.controllerTierTag(res.playMode)}</span>
                       {res.duration === 'open' && (
                         <>
                           <span>•</span>
@@ -560,9 +560,9 @@ export function CashierDashboard({
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">{t.playerCountLabel}</span>
+                    <span className="text-slate-400">{t.controllerCountLabel}</span>
                     <span className="font-bold text-slate-200">
-                      {t.playerCountTag(receipt.playerCount)}
+                      {t.controllerTierTag(receipt.playMode)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
