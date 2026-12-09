@@ -87,6 +87,7 @@ export interface Venue {
 export interface BookingRecord {
   id: string;
   code: string;
+  pin: string;
   venueId: string;
   venueNameEn: string;
   venueNameAr: string;

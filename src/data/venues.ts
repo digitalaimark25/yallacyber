@@ -453,6 +453,7 @@ export function createInitialPortalReservations(): BookingRecord[] {
     {
       id: 'res-inc-1',
       code: 'YC-4821',
+      pin: '4821',
       venueId: 'arena-x-korba',
       venueNameEn: INITIAL_VENUES[0].nameEn,
       venueNameAr: INITIAL_VENUES[0].nameAr,
@@ -476,6 +477,7 @@ export function createInitialPortalReservations(): BookingRecord[] {
     {
       id: 'res-inc-2',
       code: 'YC-5190',
+      pin: '5190',
       venueId: 'arena-x-korba',
       venueNameEn: INITIAL_VENUES[0].nameEn,
       venueNameAr: INITIAL_VENUES[0].nameAr,
@@ -499,6 +501,7 @@ export function createInitialPortalReservations(): BookingRecord[] {
     {
       id: 'res-act-1',
       code: 'YC-3904',
+      pin: '3904',
       venueId: 'arena-x-korba',
       venueNameEn: INITIAL_VENUES[0].nameEn,
       venueNameAr: INITIAL_VENUES[0].nameAr,
@@ -523,6 +526,7 @@ export function createInitialPortalReservations(): BookingRecord[] {
     {
       id: 'res-act-2',
       code: 'YC-4112',
+      pin: '4112',
       venueId: 'arena-x-korba',
       venueNameEn: INITIAL_VENUES[0].nameEn,
       venueNameAr: INITIAL_VENUES[0].nameAr,
@@ -547,6 +551,7 @@ export function createInitialPortalReservations(): BookingRecord[] {
     {
       id: 'res-done-1',
       code: 'YC-2840',
+      pin: '2840',
       venueId: 'arena-x-korba',
       venueNameEn: INITIAL_VENUES[0].nameEn,
       venueNameAr: INITIAL_VENUES[0].nameAr,
@@ -576,6 +581,7 @@ export function createInitialPortalReservations(): BookingRecord[] {
     {
       id: 'res-done-2',
       code: 'YC-2715',
+      pin: '2715',
       venueId: 'arena-x-korba',
       venueNameEn: INITIAL_VENUES[0].nameEn,
       venueNameAr: INITIAL_VENUES[0].nameAr,
@@ -611,6 +617,7 @@ export function createInitialGamerPastHistory(): BookingRecord[] {
     {
       id: 'hist-1',
       code: 'YC-2840',
+      pin: '2840',
       venueId: 'arena-x-korba',
       venueNameEn: 'Arena X PlayStation Lounge',
       venueNameAr: 'أرينا إكس بلايستيشن لاونج',
@@ -638,6 +645,7 @@ export function createInitialGamerPastHistory(): BookingRecord[] {
     {
       id: 'hist-2',
       code: 'YC-1932',
+      pin: '1932',
       venueId: 'respawn-abbas',
       venueNameEn: 'Respawn Gaming Lounge',
       venueNameAr: 'ريسبون جيمنج لاونج',

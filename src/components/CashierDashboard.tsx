@@ -8,6 +8,7 @@ import {
   Gamepad2,
   History,
   Infinity as InfinityIcon,
+  KeyRound,
   MapPin,
   Phone,
   Play,
@@ -17,8 +18,9 @@ import {
   User,
   Users,
   X,
+  AlertCircle,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DISTRICT_MAP } from '../data/locations';
 import { getCopy } from '../data/translations';
 import type { BookingRecord, Language, PitchConfig } from '../types';
@@ -75,12 +77,96 @@ export function CashierDashboard({
   const [now, setNow] = useState<number>(() => Date.now());
   const [receipt, setReceipt] = useState<BookingRecord | null>(null);
 
+  // Anti-abuse 4-digit PIN verification modal state
+  const [pinTarget, setPinTarget] = useState<BookingRecord | null>(null);
+  const [pinDigits, setPinDigits] = useState<[string, string, string, string]>(['', '', '', '']);
+  const [pinError, setPinError] = useState<boolean>(false);
+  const [shakeKey, setShakeKey] = useState<number>(0);
+  const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
   useEffect(() => {
     const interval = window.setInterval(() => {
       setNow(Date.now());
     }, 1000);
     return () => window.clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (pinTarget) {
+      window.setTimeout(() => {
+        pinInputRefs.current[0]?.focus();
+      }, 80);
+    }
+  }, [pinTarget]);
+
+  const openPinModal = (res: BookingRecord) => {
+    setPinTarget(res);
+    setPinDigits(['', '', '', '']);
+    setPinError(false);
+  };
+
+  const closePinModal = () => {
+    setPinTarget(null);
+    setPinDigits(['', '', '', '']);
+    setPinError(false);
+  };
+
+  const verifyPinCode = (candidateDigits: [string, string, string, string]) => {
+    if (!pinTarget) return;
+    const entered = candidateDigits.join('');
+    if (entered.length < 4) return;
+    if (entered === pinTarget.pin) {
+      const targetId = pinTarget.id;
+      closePinModal();
+      onCheckInAndStart(targetId);
+    } else {
+      setPinError(true);
+      setShakeKey((k) => k + 1);
+    }
+  };
+
+  const handlePinDigitChange = (index: number, raw: string) => {
+    const digit = raw.replace(/\D/g, '').slice(-1);
+    const next: [string, string, string, string] = [...pinDigits] as [
+      string,
+      string,
+      string,
+      string,
+    ];
+    next[index] = digit;
+    setPinDigits(next);
+    setPinError(false);
+    if (digit && index < 3) {
+      pinInputRefs.current[index + 1]?.focus();
+    }
+    if (digit && index === 3 && next.every((d) => d.length === 1)) {
+      verifyPinCode(next);
+    }
+  };
+
+  const handlePinKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !pinDigits[index] && index > 0) {
+      pinInputRefs.current[index - 1]?.focus();
+    } else if (e.key === 'Enter') {
+      verifyPinCode(pinDigits);
+    }
+  };
+
+  const handlePinPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4);
+    if (pasted.length === 4) {
+      e.preventDefault();
+      const next: [string, string, string, string] = [
+        pasted[0],
+        pasted[1],
+        pasted[2],
+        pasted[3],
+      ];
+      setPinDigits(next);
+      setPinError(false);
+      verifyPinCode(next);
+    }
+  };
 
   const district = DISTRICT_MAP[pitchConfig.districtId];
 
@@ -258,8 +344,8 @@ export function CashierDashboard({
                       </div>
                     </div>
 
-                    <span className="rounded-xl bg-[#0B0F1E] border border-white/10 px-2.5 py-1 text-xs font-black text-slate-200 tabular-nums">
-                      {res.code}
+                    <span className="rounded-xl bg-[#0B0F1E] border border-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-400">
+                      PIN ••••
                     </span>
                   </div>
 
@@ -314,10 +400,10 @@ export function CashierDashboard({
                 <button
                   id={`btn-checkin-${res.id}`}
                   type="button"
-                  onClick={() => onCheckInAndStart(res.id)}
+                  onClick={() => openPinModal(res)}
                   className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#00E5FF] to-[#38BDF8] py-3 text-xs sm:text-sm font-black text-[#0B0F1E] shadow-[0_0_20px_rgba(0,229,255,0.35)] hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer"
                 >
-                  <Play className="h-4 w-4 fill-current" />
+                  <KeyRound className="h-4 w-4" />
                   <span>{t.checkInStartBtn}</span>
                 </button>
               </motion.div>
@@ -589,6 +675,121 @@ export function CashierDashboard({
                 >
                   {t.receiptCloseBtn}
                 </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+      {/* Anti-Abuse 4-Digit PIN Verification Modal */}
+      <AnimatePresence>
+        {pinTarget && (
+          <div
+            className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center bg-black/75 backdrop-blur-sm p-4 safe-top safe-bottom"
+            onClick={closePinModal}
+          >
+            <motion.div
+              id="pin-verification-modal"
+              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm overflow-hidden rounded-3xl border border-[#00E5FF]/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(0,229,255,0.35)]"
+            >
+              <div className="flex items-start justify-between border-b border-white/10 bg-gradient-to-r from-[#00E5FF]/15 to-[#A855F7]/15 px-5 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#00E5FF]/20 text-[#00E5FF]">
+                    <KeyRound className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-black text-white">{t.pinModalTitle}</h3>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                      {lang === 'ar' ? pinTarget.gamerNameAr : pinTarget.gamerNameEn} •{' '}
+                      {lang === 'ar' ? pinTarget.roomLabelAr : pinTarget.roomLabelEn}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={closePinModal}
+                  aria-label="Close"
+                  className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-4">
+                <p className="text-center text-xs sm:text-sm font-bold text-slate-200">
+                  {t.pinModalSub}
+                </p>
+
+                {/* 4 Numeric Input Boxes with Shake on Error */}
+                <motion.div
+                  key={shakeKey}
+                  animate={
+                    pinError
+                      ? { x: [0, -8, 8, -6, 6, -3, 3, 0] }
+                      : { x: 0 }
+                  }
+                  transition={{ duration: 0.36 }}
+                  className="flex items-center justify-center gap-2.5"
+                  dir="ltr"
+                >
+                  {pinDigits.map((digit, idx) => (
+                    <input
+                      key={idx}
+                      id={`pin-input-${idx}`}
+                      ref={(el) => {
+                        pinInputRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={1}
+                      value={digit}
+                      onChange={(e) => handlePinDigitChange(idx, e.target.value)}
+                      onKeyDown={(e) => handlePinKeyDown(idx, e)}
+                      onPaste={handlePinPaste}
+                      aria-label={`PIN digit ${idx + 1}`}
+                      className={`h-14 w-12 sm:h-16 sm:w-14 rounded-2xl border-2 bg-[#0B0F1E] text-center font-mono text-2xl sm:text-3xl font-black focus:outline-none transition-all ${
+                        pinError
+                          ? 'border-rose-500 text-rose-300 shadow-[0_0_16px_rgba(244,63,94,0.4)]'
+                          : digit
+                            ? 'border-[#00E5FF] text-[#00E5FF] shadow-[0_0_16px_rgba(0,229,255,0.3)]'
+                            : 'border-white/15 text-white focus:border-[#00E5FF]'
+                      }`}
+                    />
+                  ))}
+                </motion.div>
+
+                {pinError && (
+                  <div
+                    id="pin-error-msg"
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-extrabold text-rose-300"
+                  >
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{t.pinError}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={closePinModal}
+                    className="rounded-2xl border border-white/15 bg-[#0B0F1E] py-3 text-xs font-bold text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    {t.pinCancelBtn}
+                  </button>
+                  <button
+                    id="btn-verify-pin"
+                    type="button"
+                    disabled={pinDigits.some((d) => !d)}
+                    onClick={() => verifyPinCode(pinDigits)}
+                    className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#00E5FF] to-[#38BDF8] py-3 text-xs sm:text-sm font-black text-[#0B0F1E] shadow-[0_0_20px_rgba(0,229,255,0.35)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    <span>{t.pinVerifyBtn}</span>
+                  </button>
+                </div>
               </div>
             </motion.div>
           </div>

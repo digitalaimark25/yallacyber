@@ -20,7 +20,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { DISTRICT_MAP } from '../data/locations';
 import { AMENITY_LABELS, getCopy } from '../data/translations';
 import type {
@@ -55,53 +55,6 @@ const AMENITY_ICONS: Record<AmenityId, typeof Snowflake> = {
   nonsmoking: CigaretteOff,
 };
 
-function BookingQrSvg({ seed }: { seed: string }) {
-  const cells = useMemo(() => {
-    const size = 15;
-    let hash = 0;
-    for (let i = 0; i < seed.length; i++) {
-      hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-    }
-    const grid: boolean[][] = [];
-    for (let r = 0; r < size; r++) {
-      const row: boolean[] = [];
-      for (let c = 0; c < size; c++) {
-        const inTopLeft = r < 5 && c < 5;
-        const inTopRight = r < 5 && c >= size - 5;
-        const inBottomLeft = r >= size - 5 && c < 5;
-        if (inTopLeft || inTopRight || inBottomLeft) {
-          const lr = inBottomLeft ? r - (size - 5) : r;
-          const lc = inTopRight ? c - (size - 5) : c;
-          const isBorder = lr === 0 || lr === 4 || lc === 0 || lc === 4;
-          const isCenter = lr === 2 && lc === 2;
-          row.push(isBorder || isCenter);
-        } else {
-          const bit = ((hash ^ (r * 73 + c * 131 + r * c * 17)) >>> ((r + c) % 16)) & 1;
-          row.push(bit === 1);
-        }
-      }
-      grid.push(row);
-    }
-    return grid;
-  }, [seed]);
-
-  return (
-    <svg
-      viewBox="0 0 15 15"
-      className="h-28 w-28 rounded-xl bg-white p-2 shadow-lg shrink-0"
-      aria-label={`QR code for ${seed}`}
-    >
-      {cells.map((row, r) =>
-        row.map((filled, c) =>
-          filled ? (
-            <rect key={`${r}-${c}`} x={c} y={r} width={1} height={1} fill="#0B0F1E" rx={0.12} />
-          ) : null
-        )
-      )}
-    </svg>
-  );
-}
-
 export function VenueModal({
   venue,
   lang,
@@ -132,10 +85,12 @@ export function VenueModal({
   const slots = lang === 'ar' ? TIME_SLOTS_AR : TIME_SLOTS_EN;
 
   const handleConfirm = () => {
-    const code = `YC-${Math.floor(1000 + Math.random() * 9000)}`;
+    const pin = String(Math.floor(1000 + Math.random() * 9000));
+    const code = `YC-${pin}`;
     const record: BookingRecord = {
       id: `bk-${Date.now()}`,
       code,
+      pin,
       venueId: venue.id,
       venueNameEn: venue.nameEn,
       venueNameAr: venue.nameAr,
@@ -555,77 +510,89 @@ export function VenueModal({
                   </p>
                 </div>
 
-                {/* Digital Booking Pass */}
-                <div className="w-full rounded-3xl border border-[#00E5FF]/35 bg-gradient-to-br from-[#131A33] via-[#131A33] to-[#1D1640] p-5 shadow-[0_0_32px_rgba(0,229,255,0.18)]">
-                  <div className="flex flex-col sm:flex-row items-center gap-5">
-                    <BookingQrSvg seed={confirmedBooking.code} />
-
-                    <div className="flex-1 text-start space-y-2.5 w-full">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                          {t.bookingCodeLabel}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          {confirmedBooking.duration === 'open' && (
-                            <span className="inline-flex items-center gap-1 rounded-lg border border-[#A855F7]/60 bg-[#A855F7]/25 px-2 py-0.5 text-[11px] font-black text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.4)]">
-                              <InfinityIcon className="h-3 w-3 text-[#00E5FF]" />
-                              {t.openTimeLabel}
-                            </span>
-                          )}
-                          <span className="rounded-lg bg-[#00E5FF]/15 px-2.5 py-0.5 text-sm font-black tracking-wider text-[#00E5FF] tabular-nums">
-                            {confirmedBooking.code}
-                          </span>
+                {/* Digital Booking Pass with 4-Digit PIN */}
+                <div className="w-full rounded-3xl border border-[#00E5FF]/40 bg-gradient-to-br from-[#131A33] via-[#131A33] to-[#1D1640] p-5 shadow-[0_0_32px_rgba(0,229,255,0.2)] space-y-4">
+                  {/* Prominent 4-Digit PIN Boxes */}
+                  <div className="flex flex-col items-center space-y-2.5 border-b border-white/10 pb-4">
+                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#00E5FF]">
+                      {t.bookingCodeLabel}
+                    </span>
+                    <div
+                      id="booking-pass-pin"
+                      className="flex items-center justify-center gap-2.5 sm:gap-3"
+                      dir="ltr"
+                    >
+                      {confirmedBooking.pin.split('').map((digit, i) => (
+                        <div
+                          key={i}
+                          className="flex h-14 w-12 sm:h-16 sm:w-14 items-center justify-center rounded-2xl border-2 border-[#00E5FF]/70 bg-[#0B0F1E] font-mono text-2xl sm:text-3xl font-black text-[#00E5FF] shadow-[0_0_22px_rgba(0,229,255,0.38)]"
+                        >
+                          {digit}
                         </div>
-                      </div>
+                      ))}
+                    </div>
+                    {confirmedBooking.duration === 'open' && (
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-[#A855F7]/60 bg-[#A855F7]/25 px-2.5 py-0.5 text-[11px] font-black text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.4)]">
+                        <InfinityIcon className="h-3 w-3 text-[#00E5FF]" />
+                        {t.openTimeLabel}
+                      </span>
+                    )}
+                  </div>
 
+                  {/* Reservation Details */}
+                  <div className="text-start space-y-2.5 w-full">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="text-base font-black text-white">
                         {lang === 'ar'
                           ? confirmedBooking.venueNameAr
                           : confirmedBooking.venueNameEn}
                       </div>
+                      <span className="rounded-lg bg-white/8 px-2 py-0.5 text-[11px] font-bold text-slate-300 tabular-nums">
+                        {confirmedBooking.code}
+                      </span>
+                    </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="rounded-xl bg-[#0B0F1E]/75 p-2.5 border border-white/8">
-                          <span className="block text-[10px] text-slate-400">
-                            {t.step1Title}
-                          </span>
-                          <span className="font-bold text-white block">
-                            {lang === 'ar'
-                              ? confirmedBooking.roomLabelAr
-                              : confirmedBooking.roomLabelEn}
-                          </span>
-                          <span className="text-[11px] text-[#00E5FF] font-bold">
-                            {t.controllerTierTag(confirmedBooking.playMode)}
-                          </span>
-                        </div>
-                        <div className="rounded-xl bg-[#0B0F1E]/75 p-2.5 border border-white/8">
-                          <span className="block text-[10px] text-slate-400">
-                            {t.step2Title}
-                          </span>
-                          <span className="font-bold text-white block">
-                            {confirmedBooking.timeSlot}
-                          </span>
-                          <span className="text-[11px] text-purple-300 font-bold">
-                            {t.durationLabel(confirmedBooking.duration)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 text-xs sm:text-sm font-extrabold">
-                        <span className="text-slate-200">
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="rounded-xl bg-[#0B0F1E]/75 p-2.5 border border-white/8">
+                        <span className="block text-[10px] text-slate-400">
+                          {t.step1Title}
+                        </span>
+                        <span className="font-bold text-white block">
                           {lang === 'ar'
-                            ? confirmedBooking.gamerNameAr
-                            : confirmedBooking.gamerNameEn}{' '}
-                          <span className="text-slate-400 font-semibold" dir="ltr">
-                            • {confirmedBooking.gamerPhone}
-                          </span>
+                            ? confirmedBooking.roomLabelAr
+                            : confirmedBooking.roomLabelEn}
                         </span>
-                        <span className="text-[#00E5FF] tabular-nums">
-                          {confirmedBooking.duration === 'open'
-                            ? `${confirmedBooking.hourlyRateEgp} ${t.egpPerHr}`
-                            : `${confirmedBooking.estimatedTotalEgp} ${t.egp}`}
+                        <span className="text-[11px] text-[#00E5FF] font-bold">
+                          {t.controllerTierTag(confirmedBooking.playMode)}
                         </span>
                       </div>
+                      <div className="rounded-xl bg-[#0B0F1E]/75 p-2.5 border border-white/8">
+                        <span className="block text-[10px] text-slate-400">
+                          {t.step2Title}
+                        </span>
+                        <span className="font-bold text-white block">
+                          {confirmedBooking.timeSlot}
+                        </span>
+                        <span className="text-[11px] text-purple-300 font-bold">
+                          {t.durationLabel(confirmedBooking.duration)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 text-xs sm:text-sm font-extrabold">
+                      <span className="text-slate-200">
+                        {lang === 'ar'
+                          ? confirmedBooking.gamerNameAr
+                          : confirmedBooking.gamerNameEn}{' '}
+                        <span className="text-slate-400 font-semibold" dir="ltr">
+                          • {confirmedBooking.gamerPhone}
+                        </span>
+                      </span>
+                      <span className="text-[#00E5FF] tabular-nums">
+                        {confirmedBooking.duration === 'open'
+                          ? `${confirmedBooking.hourlyRateEgp} ${t.egpPerHr}`
+                          : `${confirmedBooking.estimatedTotalEgp} ${t.egp}`}
+                      </span>
                     </div>
                   </div>
                 </div>

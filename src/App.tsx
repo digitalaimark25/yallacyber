@@ -371,12 +371,14 @@ export function App() {
     playBookingNotificationSound();
     const idx = simCounterRef.current++;
     const tpl = SIMULATED_BOOKINGS[idx % SIMULATED_BOOKINGS.length];
-    const code = `YC-${Math.floor(1000 + Math.random() * 9000)}`;
+    const pin = String(Math.floor(1000 + Math.random() * 9000));
+    const code = `YC-${pin}`;
     const slot = lang === 'ar' ? tpl.slotAr : tpl.slotEn;
 
     const newRes: BookingRecord = {
       id: `sim-${Date.now()}`,
       code,
+      pin,
       venueId: 'arena-x-korba',
       venueNameEn: pitchConfig.cafeNameEn,
       venueNameAr: pitchConfig.cafeNameAr,
@@ -402,10 +404,10 @@ export function App() {
 
     showToast({
       title: t.newAppBookingToastTitle,
-      subtitle: t.simulatedBookingDetail(
+      subtitle: `${t.simulatedBookingDetail(
         lang === 'ar' ? newRes.roomLabelAr : newRes.roomLabelEn,
         slot
-      ),
+      )} (Demo PIN: ${pin})`,
       tone: 'purple',
     });
   };

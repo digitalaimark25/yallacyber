@@ -125,9 +125,29 @@ export function MyBookingsView({
                       <span>{lang === 'ar' ? bk.roomLabelAr : bk.roomLabelEn}</span>
                     </div>
                   </div>
-                  <span className="rounded-lg bg-[#00E5FF]/15 px-2 py-0.5 text-xs font-black text-[#00E5FF] tabular-nums">
+                  <span className="rounded-lg bg-white/8 px-2 py-0.5 text-[11px] font-bold text-slate-300 tabular-nums">
                     {bk.code}
                   </span>
+                </div>
+
+                {/* 4-Digit Check-In PIN Display */}
+                <div className="rounded-2xl border border-[#00E5FF]/35 bg-[#0B0F1E]/85 p-3 text-center space-y-2">
+                  <span className="block text-[10px] font-extrabold uppercase tracking-widest text-[#00E5FF]">
+                    {t.bookingCodeLabel}
+                  </span>
+                  <div className="flex items-center justify-center gap-2" dir="ltr">
+                    {bk.pin.split('').map((digit, i) => (
+                      <span
+                        key={i}
+                        className="flex h-11 w-10 items-center justify-center rounded-xl border border-[#00E5FF]/65 bg-[#131A33] font-mono text-xl font-black text-[#00E5FF] shadow-[0_0_16px_rgba(0,229,255,0.3)]"
+                      >
+                        {digit}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="text-[11px] font-semibold text-slate-300">
+                    {t.bookingConfirmedSub}
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
