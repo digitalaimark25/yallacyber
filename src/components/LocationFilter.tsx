@@ -108,7 +108,7 @@ export function LocationFilter({
             transition={{ duration: 0.18 }}
             className="w-full max-w-full overflow-hidden"
           >
-            <div className="flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x py-0.5">
+            <div className="flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar touch-pan-x py-0.5">
               {FEATURE_CHIPS.map((chip) => {
                 const active = activeFeatures.includes(chip.id);
                 const Icon = FEATURE_ICONS[chip.id];
@@ -138,7 +138,7 @@ export function LocationFilter({
       </AnimatePresence>
 
       {/* Single Clean Row of Main Cairo District Pills */}
-      <div className="flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto no-scrollbar touch-pan-x pb-0.5">
+      <div className="flex w-full max-w-full min-w-0 items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar touch-pan-x pb-0.5">
         {CAIRO_DISTRICTS.map((district) => {
           const active = selectedDistrict === district.id;
           return (
@@ -171,7 +171,7 @@ export function LocationFilter({
             transition={{ duration: 0.18, ease: 'easeOut' }}
             className="w-full max-w-full overflow-hidden"
           >
-            <div className="flex w-full max-w-full min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x rounded-2xl border border-[#00E5FF]/15 bg-[#131A33]/70 p-2">
+            <div className="flex w-full max-w-full min-w-0 items-center gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar touch-pan-x rounded-2xl border border-[#00E5FF]/15 bg-[#131A33]/70 p-2">
               {subAreas.map((sub) => {
                 const active = selectedSubArea === sub.id;
                 return (

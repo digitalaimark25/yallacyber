@@ -172,6 +172,8 @@ export function App() {
   // Toast alert
   const [toast, setToast] = useState<ToastAlert | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const mainScrollRef = useRef<HTMLElement | null>(null);
+  const [isPortalModalOpen, setIsPortalModalOpen] = useState<boolean>(false);
 
   const t = getCopy(lang);
 
@@ -294,7 +296,7 @@ export function App() {
     if (tab === 'portal') {
       setPortalUnreadCount(0);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Live sync from Gamer 3-Step Booking -> My Bookings + Cafe Reservations Portal
@@ -412,8 +414,11 @@ export function App() {
     });
   };
 
+  const isAnyModalOpen =
+    Boolean(selectedVenue) || isPitchModalOpen || isPortalModalOpen;
+
   return (
-    <div className="min-h-[100dvh] w-full max-w-full overflow-x-hidden bg-[#0B0F1E] text-slate-100 flex flex-col">
+    <div className="h-[100dvh] w-full max-w-full overflow-hidden bg-[#0B0F1E] text-slate-100 flex flex-col">
       {/* 1.6s Animated Splash Screen */}
       <AnimatePresence>
         {showSplash && (
@@ -421,7 +426,7 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Slim Single-Row Header */}
+      {/* Slim Single-Row Header (shrink-0) */}
       <Header
         lang={lang}
         onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
@@ -430,100 +435,107 @@ export function App() {
         isPitchCustomized={pitchConfig.isCustomized}
       />
 
-      {/* Main Content (padded above fixed BottomNav) */}
+      {/* Inner Scrollable Main Content Area */}
       <main
-        className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3.5 sm:px-6 pt-4"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 5.5rem)' }}
+        ref={mainScrollRef}
+        className={`flex-1 min-h-0 scroll-touch w-full ${
+          isAnyModalOpen
+            ? 'overflow-hidden pointer-events-none'
+            : 'overflow-y-auto overscroll-y-contain touch-pan-y'
+        }`}
       >
-        {activeTab === 'explore' && (
-          <motion.div
-            key="tab-explore"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-            className="space-y-4"
-          >
-            {/* Compact Search Bar + Single Row of District Pills */}
-            <LocationFilter
-              lang={lang}
-              selectedDistrict={selectedDistrict}
-              selectedSubArea={selectedSubArea}
-              activeFeatures={activeFeatures}
-              searchQuery={searchQuery}
-              onSelectDistrict={handleSelectDistrict}
-              onSelectSubArea={setSelectedSubArea}
-              onToggleFeature={handleToggleFeature}
-              onSearchChange={setSearchQuery}
-            />
+        <div className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pt-4 pb-6">
+          {activeTab === 'explore' && (
+            <motion.div
+              key="tab-explore"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-4"
+            >
+              {/* Compact Search Bar + Single Row of District Pills */}
+              <LocationFilter
+                lang={lang}
+                selectedDistrict={selectedDistrict}
+                selectedSubArea={selectedSubArea}
+                activeFeatures={activeFeatures}
+                searchQuery={searchQuery}
+                onSelectDistrict={handleSelectDistrict}
+                onSelectSubArea={setSelectedSubArea}
+                onToggleFeature={handleToggleFeature}
+                onSearchChange={setSearchQuery}
+              />
 
-            {/* PlayStation Cafe Cards — Immediately Above the Fold */}
-            {filteredVenues.length > 0 ? (
-              <section
-                aria-label="PlayStation cafes directory"
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"
-              >
-                {filteredVenues.map((venue) => (
-                  <VenueCard
-                    key={venue.id}
-                    venue={venue}
-                    lang={lang}
-                    onSelect={(v) => setSelectedVenueId(v.id)}
-                  />
-                ))}
-              </section>
-            ) : (
-              <div className="flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#131A33]/70 py-14 px-6 text-center">
-                <Sparkles className="h-10 w-10 text-[#00E5FF]/60 mb-3" />
-                <h3 className="text-base font-extrabold text-white">{t.noResultsTitle}</h3>
-                <p className="mt-1 text-xs text-slate-400 max-w-sm">{t.noResultsSub}</p>
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="mt-4 rounded-xl bg-[#00E5FF] px-4 py-2 text-xs font-black text-[#0B0F1E] cursor-pointer"
+              {/* PlayStation Cafe Cards — Immediately Above the Fold */}
+              {filteredVenues.length > 0 ? (
+                <section
+                  aria-label="PlayStation cafes directory"
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"
                 >
-                  {t.resetFilters}
-                </button>
-              </div>
-            )}
-          </motion.div>
-        )}
+                  {filteredVenues.map((venue) => (
+                    <VenueCard
+                      key={venue.id}
+                      venue={venue}
+                      lang={lang}
+                      onSelect={(v) => setSelectedVenueId(v.id)}
+                    />
+                  ))}
+                </section>
+              ) : (
+                <div className="flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#131A33]/70 py-14 px-6 text-center">
+                  <Sparkles className="h-10 w-10 text-[#00E5FF]/60 mb-3" />
+                  <h3 className="text-base font-extrabold text-white">{t.noResultsTitle}</h3>
+                  <p className="mt-1 text-xs text-slate-400 max-w-sm">{t.noResultsSub}</p>
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="mt-4 rounded-xl bg-[#00E5FF] px-4 py-2 text-xs font-black text-[#0B0F1E] cursor-pointer"
+                  >
+                    {t.resetFilters}
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          )}
 
-        {activeTab === 'bookings' && (
-          <motion.div
-            key="tab-bookings"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <MyBookingsView
-              lang={lang}
-              gamer={gamer}
-              activeBookings={gamerActiveBookings}
-              pastBookings={gamerPastHistory}
-            />
-          </motion.div>
-        )}
+          {activeTab === 'bookings' && (
+            <motion.div
+              key="tab-bookings"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <MyBookingsView
+                lang={lang}
+                gamer={gamer}
+                activeBookings={gamerActiveBookings}
+                pastBookings={gamerPastHistory}
+              />
+            </motion.div>
+          )}
 
-        {activeTab === 'portal' && (
-          <motion.div
-            key="tab-portal"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <CashierDashboard
-              lang={lang}
-              pitchConfig={pitchConfig}
-              reservations={portalReservations}
-              onCheckInAndStart={handleCheckInAndStart}
-              onEndAndCheckout={handleEndAndCheckout}
-              onSimulateNewBooking={handleSimulateNewBooking}
-            />
-          </motion.div>
-        )}
+          {activeTab === 'portal' && (
+            <motion.div
+              key="tab-portal"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <CashierDashboard
+                lang={lang}
+                pitchConfig={pitchConfig}
+                reservations={portalReservations}
+                onCheckInAndStart={handleCheckInAndStart}
+                onEndAndCheckout={handleEndAndCheckout}
+                onSimulateNewBooking={handleSimulateNewBooking}
+                onModalOpenChange={setIsPortalModalOpen}
+              />
+            </motion.div>
+          )}
+        </div>
       </main>
 
-      {/* Fixed Bottom Navigation Bar */}
+      {/* Fixed Bottom Navigation Bar (shrink-0) */}
       <BottomNav
         lang={lang}
         activeTab={activeTab}

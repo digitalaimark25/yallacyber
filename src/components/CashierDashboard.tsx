@@ -36,6 +36,7 @@ interface CashierDashboardProps {
     finalEgp: number
   ) => void;
   onSimulateNewBooking: () => void;
+  onModalOpenChange?: (isOpen: boolean) => void;
 }
 
 function formatTimer(sec: number): string {
@@ -72,6 +73,7 @@ export function CashierDashboard({
   onCheckInAndStart,
   onEndAndCheckout,
   onSimulateNewBooking,
+  onModalOpenChange,
 }: CashierDashboardProps) {
   const t = getCopy(lang);
   const [now, setNow] = useState<number>(() => Date.now());
@@ -83,6 +85,10 @@ export function CashierDashboard({
   const [pinError, setPinError] = useState<boolean>(false);
   const [shakeKey, setShakeKey] = useState<number>(0);
   const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  useEffect(() => {
+    onModalOpenChange?.(Boolean(receipt || pinTarget));
+  }, [receipt, pinTarget, onModalOpenChange]);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -597,7 +603,7 @@ export function CashierDashboard({
       <AnimatePresence>
         {receipt && (
           <div
-            className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center bg-black/75 backdrop-blur-sm p-4 safe-top safe-bottom"
+            className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-hidden touch-none safe-top safe-bottom"
             onClick={() => setReceipt(null)}
           >
             <motion.div
@@ -606,9 +612,9 @@ export function CashierDashboard({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 16 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-emerald-400/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(16,185,129,0.4)]"
+              className="w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden overscroll-contain rounded-3xl border border-emerald-400/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(16,185,129,0.4)]"
             >
-              <div className="flex items-start justify-between border-b border-white/10 bg-gradient-to-r from-emerald-500/20 to-[#00E5FF]/10 px-5 py-4">
+              <div className="shrink-0 flex items-start justify-between border-b border-white/10 bg-gradient-to-r from-emerald-500/20 to-[#00E5FF]/10 px-5 py-4">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/25 text-emerald-300">
                     <Receipt className="h-5 w-5" />
@@ -627,7 +633,7 @@ export function CashierDashboard({
                 </button>
               </div>
 
-              <div className="p-5 space-y-4">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y scroll-touch p-5 modal-footer-safe space-y-4">
                 <div className="rounded-2xl border border-white/10 bg-[#0B0F1E]/85 p-4 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">{t.bookingCodeLabel}</span>
@@ -684,7 +690,7 @@ export function CashierDashboard({
       <AnimatePresence>
         {pinTarget && (
           <div
-            className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center bg-black/75 backdrop-blur-sm p-4 safe-top safe-bottom"
+            className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-hidden touch-none safe-top safe-bottom"
             onClick={closePinModal}
           >
             <motion.div
@@ -693,9 +699,9 @@ export function CashierDashboard({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 16 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm overflow-hidden rounded-3xl border border-[#00E5FF]/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(0,229,255,0.35)]"
+              className="w-full max-w-sm max-h-[90dvh] flex flex-col overflow-hidden overscroll-contain rounded-3xl border border-[#00E5FF]/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(0,229,255,0.35)]"
             >
-              <div className="flex items-start justify-between border-b border-white/10 bg-gradient-to-r from-[#00E5FF]/15 to-[#A855F7]/15 px-5 py-4">
+              <div className="shrink-0 flex items-start justify-between border-b border-white/10 bg-gradient-to-r from-[#00E5FF]/15 to-[#A855F7]/15 px-5 py-4">
                 <div className="flex items-center gap-2.5">
                   <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#00E5FF]/20 text-[#00E5FF]">
                     <KeyRound className="h-5 w-5" />
