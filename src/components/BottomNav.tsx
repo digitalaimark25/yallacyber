@@ -51,9 +51,9 @@ export function BottomNav({
   return (
     <nav
       aria-label="Primary Navigation"
-      className="shrink-0 w-full z-30 border-t border-white/10 bg-[#0B0F1E]/95 backdrop-blur-xl safe-bottom"
+      className="shrink-0 w-full z-30 border-t border-white/10 bg-[#0B0F1E]/95 backdrop-blur-xl pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <div className="mx-auto grid max-w-xl grid-cols-3 px-2 py-1.5">
+      <div className="mx-auto grid max-w-xl grid-cols-3 px-2">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

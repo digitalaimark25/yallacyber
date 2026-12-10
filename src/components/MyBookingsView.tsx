@@ -53,24 +53,21 @@ export function MyBookingsView({
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00E5FF] to-[#A855F7] text-[#0B0F1E] font-black shadow-lg">
             <User className="h-6 w-6" />
           </div>
-          <div>
-            <span className="text-[11px] font-bold text-[#00E5FF]">{t.loggedInAs}</span>
-            <h1 className="text-lg font-black text-white">
-              {lang === 'ar'
-                ? `${gamer.nameAr} | ${gamer.nameEn}`
-                : `${gamer.nameEn} | ${gamer.nameAr}`}
+          <div className="min-w-0 flex-1 text-start">
+            <span className="block text-[11px] font-bold text-[#00E5FF]">
+              {t.loggedInAs}
+            </span>
+            <h1 className="text-lg font-black text-white truncate">
+              {lang === 'ar' ? gamer.nameAr : gamer.nameEn}
             </h1>
-            <div
-              className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-slate-300 tabular-nums"
-              dir="ltr"
-            >
-              <Phone className="h-3 w-3 text-[#00E5FF]" />
-              <span>{gamer.phone}</span>
+            <div className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 tabular-nums">
+              <Phone className="h-3 w-3 shrink-0 text-[#00E5FF]" />
+              <span dir="ltr">{gamer.phone}</span>
             </div>
           </div>
         </div>
 
-        {/* Loyalty Progress */}
+        {/* Loyalty Progress (RTL-aware fill direction) */}
         <div className="rounded-2xl border border-white/10 bg-[#0B0F1E]/75 p-3.5 space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="inline-flex items-center gap-1.5 font-extrabold text-purple-200">
@@ -81,9 +78,16 @@ export function MyBookingsView({
               {gamer.loyaltyPoints} / {gamer.nextRewardPoints} {t.ptsSuffix}
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+          <div
+            dir={lang === 'ar' ? 'rtl' : 'ltr'}
+            className="flex justify-start h-2 w-full overflow-hidden rounded-full bg-white/10"
+          >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#00E5FF] to-[#A855F7] transition-all duration-500"
+              className={`h-full rounded-full transition-all duration-500 ${
+                lang === 'ar'
+                  ? 'bg-gradient-to-l from-[#00E5FF] to-[#A855F7]'
+                  : 'bg-gradient-to-r from-[#00E5FF] to-[#A855F7]'
+              }`}
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -187,7 +191,7 @@ export function MyBookingsView({
         )}
       </section>
 
-      {/* Past Session History */}
+      {/* Past Session History (3-row non-colliding mobile layout) */}
       <section className="space-y-3">
         <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
           <History className="h-4 w-4 text-[#A855F7]" />
@@ -200,25 +204,28 @@ export function MyBookingsView({
               key={bk.id}
               className="rounded-2xl border border-white/10 bg-[#131A33]/75 p-4 space-y-1.5"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-extrabold text-white">
+              {/* Row 1: Cafe Name + Cyan Price */}
+              <div className="flex items-center justify-between gap-3">
+                <span className="min-w-0 flex-1 truncate text-sm font-extrabold text-white">
                   {lang === 'ar' ? bk.venueNameAr : bk.venueNameEn}
                 </span>
-                <span className="text-xs font-black text-emerald-300 tabular-nums">
+                <span className="shrink-0 text-sm font-black text-[#00E5FF] tabular-nums">
                   {bk.finalEgp ?? bk.estimatedTotalEgp ?? bk.hourlyRateEgp} {t.egp}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-                <span>
-                  {lang === 'ar' ? bk.roomLabelAr : bk.roomLabelEn} •{' '}
-                  {t.controllerTierTag(bk.playMode)}
-                </span>
-                <span className="font-bold text-slate-300">
-                  {formatPlayedDuration(bk.actualDurationSec, lang)}
-                  {bk.dateLabelAr || bk.dateLabelEn
-                    ? ` • ${lang === 'ar' ? bk.dateLabelAr : bk.dateLabelEn}`
-                    : ''}
-                </span>
+
+              {/* Row 2: Room Type & Controller Tier */}
+              <div className="text-xs text-slate-400 truncate">
+                {lang === 'ar' ? bk.roomLabelAr : bk.roomLabelEn} •{' '}
+                {t.controllerTierTag(bk.playMode)}
+              </div>
+
+              {/* Row 3: Duration & Date */}
+              <div className="text-[11px] font-bold text-slate-300">
+                {formatPlayedDuration(bk.actualDurationSec, lang)}
+                {bk.dateLabelAr || bk.dateLabelEn
+                  ? ` • ${lang === 'ar' ? bk.dateLabelAr : bk.dateLabelEn}`
+                  : ''}
               </div>
             </div>
           ))}
