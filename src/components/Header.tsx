@@ -41,7 +41,7 @@ export function Header({
       style={{ paddingTop: 'max(10px, env(safe-area-inset-top))' }}
     >
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
-        <div className="flex h-11 sm:h-12 items-center justify-between gap-2">
+        <div className="flex h-12 sm:h-13 items-center justify-between gap-2">
           {/* Start side (Right in RTL): Compact Yalla Cyber Logo */}
           <BrandLogo compact />
 

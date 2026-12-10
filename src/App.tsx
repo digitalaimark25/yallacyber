@@ -418,7 +418,7 @@ export function App() {
     Boolean(selectedVenue) || isPitchModalOpen || isPortalModalOpen;
 
   return (
-    <div className="h-[100dvh] w-full max-w-full overflow-hidden bg-[#0B0F1E] text-slate-100 flex flex-col">
+    <div className="h-full w-full max-w-full overflow-hidden bg-[#0B0F1E] text-slate-100 flex flex-col">
       {/* 1.6s Animated Splash Screen */}
       <AnimatePresence>
         {showSplash && (
