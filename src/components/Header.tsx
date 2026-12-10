@@ -36,9 +36,12 @@ export function Header({
   }, [isDemoMenuOpen]);
 
   return (
-    <header className="shrink-0 z-30 safe-top border-b border-white/10 bg-[#0B0F1E]/95 backdrop-blur-xl">
+    <header
+      className="shrink-0 z-30 border-b border-white/10 bg-[#0B0F1E]/95 backdrop-blur-xl pb-2"
+      style={{ paddingTop: 'max(10px, env(safe-area-inset-top))' }}
+    >
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
-        <div className="flex h-14 sm:h-16 items-center justify-between gap-2">
+        <div className="flex h-11 sm:h-12 items-center justify-between gap-2">
           {/* Start side (Right in RTL): Compact Yalla Cyber Logo */}
           <BrandLogo compact />
 

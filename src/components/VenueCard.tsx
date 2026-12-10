@@ -77,10 +77,19 @@ export function VenueCard({ venue, lang, onSelect }: VenueCardProps) {
         </span>
       </div>
 
-      {/* Specs Line: Subtle dot-separated text */}
-      <p className="text-xs font-semibold text-slate-400 truncate">
-        {specsParts.join(' • ')}
-      </p>
+      {/* Specs Line: BiDi-isolated items so Arabic/English never scramble in RTL */}
+      <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-400">
+        {specsParts.map((part, idx) => (
+          <span key={part} className="inline-flex items-center gap-1.5">
+            {idx > 0 && (
+              <span aria-hidden="true" className="text-slate-600">
+                •
+              </span>
+            )}
+            <bdi>{part}</bdi>
+          </span>
+        ))}
+      </div>
 
       {/* Bottom Row: Starting price + Crisp Book CTA */}
       <div className="flex items-center justify-between border-t border-white/8 pt-3">
