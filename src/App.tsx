@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { CashierDashboard } from './components/CashierDashboard';
 import { Header } from './components/Header';
+import { InstallGate } from './components/InstallGate';
 import { LocationFilter } from './components/LocationFilter';
 import { MyBookingsView } from './components/MyBookingsView';
 import { PitchCustomizerModal } from './components/PitchCustomizerModal';
@@ -174,6 +175,67 @@ export function App() {
   const toastTimerRef = useRef<number | null>(null);
   const mainScrollRef = useRef<HTMLElement | null>(null);
   const [isPortalModalOpen, setIsPortalModalOpen] = useState<boolean>(false);
+
+  // Mandatory Install Gate for non-standalone mobile browsers (bypassed on desktop > 768px)
+  const [installPromptEvent, setInstallPromptEvent] = useState<
+    (Event & {
+      prompt: () => Promise<void>;
+      userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+    }) | null
+  >(null);
+  const [mobileBrowserPlatform, setMobileBrowserPlatform] = useState<'ios' | 'android' | null>(
+    () => {
+      if (typeof window === 'undefined') return null;
+      const isDesktopWidth = window.innerWidth > 768;
+      if (isDesktopWidth) return null;
+      const ua = window.navigator.userAgent;
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      if (!isIos && !isAndroid) return null;
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+      if (isStandalone) return null;
+      return isIos ? 'ios' : 'android';
+    }
+  );
+
+  useEffect(() => {
+    const checkGate = () => {
+      if (window.innerWidth > 768) {
+        setMobileBrowserPlatform(null);
+        return;
+      }
+      const ua = window.navigator.userAgent;
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      if (!isIos && !isAndroid) {
+        setMobileBrowserPlatform(null);
+        return;
+      }
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+      setMobileBrowserPlatform(isStandalone ? null : isIos ? 'ios' : 'android');
+    };
+
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPromptEvent(
+        e as Event & {
+          prompt: () => Promise<void>;
+          userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+        }
+      );
+    };
+
+    window.addEventListener('resize', checkGate);
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    return () => {
+      window.removeEventListener('resize', checkGate);
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+    };
+  }, []);
 
   const t = getCopy(lang);
 
@@ -417,8 +479,26 @@ export function App() {
   const isAnyModalOpen =
     Boolean(selectedVenue) || isPitchModalOpen || isPortalModalOpen;
 
+  if (mobileBrowserPlatform) {
+    return (
+      <div className="fixed inset-0 w-full h-full flex flex-col overflow-hidden bg-[#0B0F1E] text-slate-100">
+        <AnimatePresence>
+          {showSplash && (
+            <SplashScreen key={splashKey} onComplete={() => setShowSplash(false)} />
+          )}
+        </AnimatePresence>
+        <InstallGate
+          lang={lang}
+          onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
+          platform={mobileBrowserPlatform}
+          installPromptEvent={installPromptEvent}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="h-full w-full max-w-full overflow-hidden bg-[#0B0F1E] text-slate-100 flex flex-col">
+    <div className="fixed inset-0 w-full h-full flex flex-col overflow-hidden bg-[#0B0F1E] text-slate-100">
       {/* 1.6s Animated Splash Screen */}
       <AnimatePresence>
         {showSplash && (

@@ -51,8 +51,7 @@ export function BottomNav({
   return (
     <nav
       aria-label="Primary Navigation"
-      className="shrink-0 w-full z-30 border-t border-white/10 bg-[#0B0F1E]/95 backdrop-blur-xl pt-2 pb-2"
-      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) * 0.6 + 8px)' }}
+      className="shrink-0 w-full z-30 border-t border-white/10 bg-[#0B0F1E]/95 backdrop-blur-xl pt-2 pb-3"
     >
       <div className="mx-auto grid max-w-xl grid-cols-3 px-2">
         {tabs.map((tab) => {

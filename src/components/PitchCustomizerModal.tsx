@@ -58,7 +58,7 @@ export function PitchCustomizerModal({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex h-[100dvh] items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-hidden touch-none safe-top safe-bottom"
+        className="fixed inset-0 z-50 flex h-full items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-hidden touch-none safe-top"
         onClick={onClose}
       >
         <motion.div
@@ -92,7 +92,7 @@ export function PitchCustomizerModal({
 
           <form
             onSubmit={handleSubmit}
-            className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y scroll-touch p-5 modal-footer-safe space-y-4"
+            className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y scroll-touch p-5 space-y-4"
           >
             <div className="space-y-1.5">
               <label

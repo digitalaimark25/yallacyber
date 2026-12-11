@@ -119,7 +119,7 @@ export function VenueModal({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex h-[100dvh] items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4 overflow-hidden touch-none safe-top"
+        className="fixed inset-0 z-50 flex h-full items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4 overflow-hidden touch-none safe-top"
         onClick={onClose}
       >
         <motion.div
@@ -607,7 +607,7 @@ export function VenueModal({
           </div>
 
           {/* Sticky Footer Actions */}
-          <div className="shrink-0 border-t border-white/10 bg-[#131A33]/95 px-5 pt-3.5 modal-footer-safe">
+          <div className="shrink-0 border-t border-white/10 bg-[#131A33]/95 px-5 pt-3.5 pb-4">
             {step === 1 && (
               <div className="flex items-center justify-between gap-3">
                 <div className="tabular-nums">

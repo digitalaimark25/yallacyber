@@ -9,10 +9,7 @@ interface ToastNotificationProps {
 
 export function ToastNotification({ toast, onDismiss }: ToastNotificationProps) {
   return (
-    <div
-      className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4"
-      style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 5rem)' }}
-    >
+    <div className="pointer-events-none fixed bottom-20 inset-x-0 z-50 flex justify-center px-4">
       <AnimatePresence>
         {toast && (
           <motion.div
