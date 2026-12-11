@@ -50,8 +50,9 @@ export function BottomNav({
 
   return (
     <nav
+      id="yalla-bottom-nav"
       aria-label="Primary Navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 h-[58px] px-4 py-1 flex items-center justify-around bg-[#0B0F1E]/95 backdrop-blur-md border-t border-white/10"
+      className="fixed bottom-0 left-0 right-0 z-40 h-[56px] w-full flex items-center justify-around px-3 bg-[#0B0F1E]/95 backdrop-blur-xl border-t border-white/10"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;
@@ -66,14 +67,12 @@ export function BottomNav({
             type="button"
             onClick={() => onSelectTab(tab.id)}
             aria-current={isActive ? 'page' : undefined}
-            className={`relative flex flex-1 flex-col items-center justify-center gap-1 h-full transition-all cursor-pointer ${
+            className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 h-full transition-colors cursor-pointer ${
               isActive ? activeColor : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <div className="relative">
-              <Icon
-                className={`h-5 w-5 ${isActive ? 'scale-110' : ''} transition-transform`}
-              />
+              <Icon className="h-5 w-5" />
               {tab.badge !== undefined && tab.badge > 0 && (
                 <span
                   className={`absolute -top-1.5 -end-2.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-black ${
@@ -86,16 +85,9 @@ export function BottomNav({
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-extrabold leading-none">
+            <span className="text-[11px] font-extrabold leading-tight">
               {tab.label}
             </span>
-            {isActive && (
-              <span
-                className={`h-0.5 w-6 rounded-full ${
-                  tab.accent === 'purple' ? 'bg-[#A855F7]' : 'bg-[#00E5FF]'
-                }`}
-              />
-            )}
           </button>
         );
       })}

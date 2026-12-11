@@ -3,11 +3,17 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// Clear any stale service worker caches so iOS/Android PWAs always get the latest Vercel build
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Service worker registration is optional in non-HTTPS dev environments
-    });
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => {
+        regs.forEach((reg) => {
+          reg.update().catch(() => {});
+        });
+      })
+      .catch(() => {});
   });
 }
 
