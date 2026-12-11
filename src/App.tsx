@@ -498,7 +498,7 @@ export function App() {
   }
 
   return (
-    <div className="fixed inset-0 w-full h-full flex flex-col overflow-hidden bg-[#0B0F1E] text-slate-100">
+    <div className="w-full h-full flex flex-col overflow-hidden bg-[#0B0F1E] text-slate-100">
       {/* 1.6s Animated Splash Screen */}
       <AnimatePresence>
         {showSplash && (
@@ -524,7 +524,7 @@ export function App() {
             : 'overflow-y-auto overscroll-y-contain touch-pan-y'
         }`}
       >
-        <div className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pt-4 pb-6">
+        <div className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pt-4 pb-[64px]">
           {activeTab === 'explore' && (
             <motion.div
               key="tab-explore"
