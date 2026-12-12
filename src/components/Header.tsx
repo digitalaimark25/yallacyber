@@ -2,11 +2,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Globe, RotateCcw, Settings, Wrench } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { getCopy } from '../data/translations';
-import type { Language } from '../types';
+import type { GamerProfile, Language } from '../types';
 import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   lang: Language;
+  gamer: GamerProfile;
   onToggleLang: () => void;
   onReplayIntro: () => void;
   onOpenPitchCustomizer: () => void;
@@ -15,6 +16,7 @@ interface HeaderProps {
 
 export function Header({
   lang,
+  gamer,
   onToggleLang,
   onReplayIntro,
   onOpenPitchCustomizer,
@@ -23,6 +25,9 @@ export function Header({
   const t = getCopy(lang);
   const [isDemoMenuOpen, setIsDemoMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const firstName =
+    lang === 'ar' ? gamer.nameAr.split(' ')[0] : gamer.nameEn.split(' ')[0];
 
   useEffect(() => {
     if (!isDemoMenuOpen) return;
@@ -42,11 +47,22 @@ export function Header({
     >
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
         <div className="flex h-12 sm:h-13 items-center justify-between gap-2">
-          {/* Start side (Right in RTL): Compact Yalla Cyber Logo */}
-          <BrandLogo compact />
+          {/* Start side: Compact Logo + Personalized Greeting */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <BrandLogo compact />
+            <div className="hidden xs:flex sm:flex items-center border-s border-white/12 ps-2.5 min-w-0">
+              <span className="text-xs sm:text-sm font-extrabold text-slate-100 truncate">
+                {t.greeting(firstName)}
+              </span>
+            </div>
+          </div>
 
-          {/* End side (Left in RTL): EN / عربي Toggle + Demo Tools (⚙️) Popover */}
-          <div className="flex items-center gap-2">
+          {/* End side: EN / عربي Toggle + Demo Tools (⚙️) Popover */}
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="xs:hidden sm:hidden text-xs font-extrabold text-slate-200 truncate max-w-[110px]">
+              {t.greeting(firstName)}
+            </span>
+
             <button
               id="btn-lang-toggle"
               type="button"

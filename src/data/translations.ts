@@ -3,6 +3,20 @@ import type { AmenityId, BookingDuration, FeatureFilterId, Language, PlayMode } 
 export const TRANSLATIONS = {
   ar: {
     brandSubtitle: 'بلايستيشن لاونج وحجز فوري في القاهرة',
+    greeting: (name: string) => `مساء الخير، ${name}`,
+    locationPickerSub: 'اختار منطقتك في القاهرة',
+    allCairoLabel: 'كل القاهرة',
+    seeTimes: 'شوف المواعيد',
+    distanceAway: (km: number) => `${km} كم منك`,
+    venuesNearYou: 'الأماكن القريبة منك',
+    seeAll: 'شوف الكل',
+    showLess: 'رجوع للرئيسية',
+    roomsFreeShort: (n: number) =>
+      n === 0 ? 'مكتمل' : n === 1 ? 'غرفة فاضية' : `${n} غرف فاضية`,
+    quickMyBookingsTitle: 'حجوزاتي النشطة',
+    quickMyBookingsSub: 'شوف كود التفعيل وتاريخك',
+    quickInstantBookTitle: 'أقرب غرفة فاضية',
+    quickInstantBookSub: 'احجز أوضة VIP في ثواني',
     // Bottom Navigation
     navExplore: 'استكشف',
     navBookings: 'حجوزاتي',
@@ -123,6 +137,20 @@ export const TRANSLATIONS = {
   },
   en: {
     brandSubtitle: 'Cairo PlayStation Lounge Instant Booking',
+    greeting: (name: string) => `Good evening, ${name}`,
+    locationPickerSub: 'Choose your area in Cairo',
+    allCairoLabel: 'All Cairo',
+    seeTimes: 'See times',
+    distanceAway: (km: number) => `${km} km away`,
+    venuesNearYou: 'Venues near you',
+    seeAll: 'See all',
+    showLess: 'Back to Home',
+    roomsFreeShort: (n: number) =>
+      n === 0 ? 'Full' : n === 1 ? '1 Room Free' : `${n} Rooms Free`,
+    quickMyBookingsTitle: 'My Bookings',
+    quickMyBookingsSub: 'View check-in PIN & history',
+    quickInstantBookTitle: 'Instant Book',
+    quickInstantBookSub: 'Lock nearest VIP room now',
     // Bottom Navigation
     navExplore: 'Explore',
     navBookings: 'Bookings',

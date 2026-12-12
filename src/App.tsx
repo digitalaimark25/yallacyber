@@ -1,16 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { CashierDashboard } from './components/CashierDashboard';
+import { ExploreHome } from './components/ExploreHome';
 import { Header } from './components/Header';
 import { InstallGate } from './components/InstallGate';
-import { LocationFilter } from './components/LocationFilter';
 import { MyBookingsView } from './components/MyBookingsView';
 import { PitchCustomizerModal } from './components/PitchCustomizerModal';
 import { SplashScreen } from './components/SplashScreen';
 import { ToastNotification } from './components/ToastNotification';
-import { VenueCard } from './components/VenueCard';
 import { VenueModal } from './components/VenueModal';
 import { getCopy } from './data/translations';
 import {
@@ -62,7 +60,7 @@ interface SimulatedBookingTemplate {
   gamerNameAr: string;
   gamerNameEn: string;
   phone: string;
-  roomType: 'standard' | 'vip';
+  roomType: 'vip';
   roomLabelAr: string;
   roomLabelEn: string;
   consoleLabel: string;
@@ -86,7 +84,7 @@ const SIMULATED_BOOKINGS: SimulatedBookingTemplate[] = [
     playMode: 'multi',
     controllerCount: 4,
     duration: 'open',
-    hourlyRateEgp: 165,
+    hourlyRateEgp: 130,
     slotAr: '9:00 م',
     slotEn: '9:00 PM',
   },
@@ -94,14 +92,14 @@ const SIMULATED_BOOKINGS: SimulatedBookingTemplate[] = [
     gamerNameAr: 'عمر خالد',
     gamerNameEn: 'Omar Khaled',
     phone: '0114 502 6711',
-    roomType: 'standard',
-    roomLabelAr: 'غرفة خاصة 4 (PS5)',
-    roomLabelEn: 'Private Room 4 (PS5)',
+    roomType: 'vip',
+    roomLabelAr: 'غرفة VIP 3 (PS5)',
+    roomLabelEn: 'VIP Room 3 (PS5)',
     consoleLabel: 'PS5',
     playMode: 'single',
     controllerCount: 2,
     duration: 2,
-    hourlyRateEgp: 70,
+    hourlyRateEgp: 90,
     slotAr: '9:30 م',
     slotEn: '9:30 PM',
   },
@@ -110,13 +108,13 @@ const SIMULATED_BOOKINGS: SimulatedBookingTemplate[] = [
     gamerNameEn: 'Mostafa Hany',
     phone: '0127 910 4425',
     roomType: 'vip',
-    roomLabelAr: 'غرفة VIP 3 (PS5 Pro)',
-    roomLabelEn: 'VIP Room 3 (PS5 Pro)',
+    roomLabelAr: 'غرفة VIP 1 (PS5 Pro)',
+    roomLabelEn: 'VIP Room 1 (PS5 Pro)',
     consoleLabel: 'PS5 Pro',
     playMode: 'single',
     controllerCount: 2,
     duration: 'open',
-    hourlyRateEgp: 130,
+    hourlyRateEgp: 90,
     slotAr: '10:00 م',
     slotEn: '10:00 PM',
   },
@@ -124,14 +122,14 @@ const SIMULATED_BOOKINGS: SimulatedBookingTemplate[] = [
     gamerNameAr: 'زياد محمد',
     gamerNameEn: 'Ziad Mohamed',
     phone: '0109 331 5904',
-    roomType: 'standard',
-    roomLabelAr: 'غرفة خاصة 1 (PS5)',
-    roomLabelEn: 'Private Room 1 (PS5)',
+    roomType: 'vip',
+    roomLabelAr: 'غرفة VIP 2 (عزل صوت)',
+    roomLabelEn: 'VIP Room 2 (Soundproof)',
     consoleLabel: 'PS5',
     playMode: 'multi',
     controllerCount: 4,
     duration: 3,
-    hourlyRateEgp: 95,
+    hourlyRateEgp: 130,
     slotAr: '10:30 م',
     slotEn: '10:30 PM',
   },
@@ -175,6 +173,7 @@ export function App() {
   const toastTimerRef = useRef<number | null>(null);
   const mainScrollRef = useRef<HTMLElement | null>(null);
   const [isPortalModalOpen, setIsPortalModalOpen] = useState<boolean>(false);
+  const [isLocationModalOpen, setIsLocationModalOpen] = useState<boolean>(false);
 
   // Mandatory Install Gate for non-standalone mobile browsers (bypassed on desktop > 768px)
   const [installPromptEvent, setInstallPromptEvent] = useState<
@@ -477,7 +476,10 @@ export function App() {
   };
 
   const isAnyModalOpen =
-    Boolean(selectedVenue) || isPitchModalOpen || isPortalModalOpen;
+    Boolean(selectedVenue) ||
+    isPitchModalOpen ||
+    isPortalModalOpen ||
+    isLocationModalOpen;
 
   useEffect(() => {
     if (isAnyModalOpen) {
@@ -520,32 +522,33 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Slim Single-Row Sticky Header */}
+      {/* Slim Single-Row Sticky Header with Greeting */}
       <Header
         lang={lang}
+        gamer={gamer}
         onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
         onReplayIntro={handleReplayIntro}
         onOpenPitchCustomizer={() => setIsPitchModalOpen(true)}
         isPitchCustomized={pitchConfig.isCustomized}
       />
 
-      {/* Main Content Area (cleared above 56px fixed BottomNav) */}
+      {/* Main Content Area (cleared above fixed BottomNav) */}
       <main
         ref={mainScrollRef}
         className={`flex-1 w-full ${isAnyModalOpen ? 'pointer-events-none' : ''}`}
       >
-        <div className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pt-4 pb-20">
+        <div className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pt-4 pb-24">
           {activeTab === 'explore' && (
             <motion.div
               key="tab-explore"
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
-              className="space-y-4"
             >
-              {/* Compact Search Bar + Single Row of District Pills */}
-              <LocationFilter
+              <ExploreHome
                 lang={lang}
+                venues={venues}
+                filteredVenues={filteredVenues}
                 selectedDistrict={selectedDistrict}
                 selectedSubArea={selectedSubArea}
                 activeFeatures={activeFeatures}
@@ -554,37 +557,11 @@ export function App() {
                 onSelectSubArea={setSelectedSubArea}
                 onToggleFeature={handleToggleFeature}
                 onSearchChange={setSearchQuery}
+                onResetFilters={handleResetFilters}
+                onSelectVenue={(v) => setSelectedVenueId(v.id)}
+                onGoToBookings={() => handleSelectTab('bookings')}
+                onLocationModalChange={setIsLocationModalOpen}
               />
-
-              {/* PlayStation Cafe Cards — Immediately Above the Fold */}
-              {filteredVenues.length > 0 ? (
-                <section
-                  aria-label="PlayStation cafes directory"
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"
-                >
-                  {filteredVenues.map((venue) => (
-                    <VenueCard
-                      key={venue.id}
-                      venue={venue}
-                      lang={lang}
-                      onSelect={(v) => setSelectedVenueId(v.id)}
-                    />
-                  ))}
-                </section>
-              ) : (
-                <div className="flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#131A33]/70 py-14 px-6 text-center">
-                  <Sparkles className="h-10 w-10 text-[#00E5FF]/60 mb-3" />
-                  <h3 className="text-base font-extrabold text-white">{t.noResultsTitle}</h3>
-                  <p className="mt-1 text-xs text-slate-400 max-w-sm">{t.noResultsSub}</p>
-                  <button
-                    type="button"
-                    onClick={handleResetFilters}
-                    className="mt-4 rounded-xl bg-[#00E5FF] px-4 py-2 text-xs font-black text-[#0B0F1E] cursor-pointer"
-                  >
-                    {t.resetFilters}
-                  </button>
-                </div>
-              )}
             </motion.div>
           )}
 

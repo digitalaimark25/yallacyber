@@ -34,6 +34,7 @@ import type {
   RoomOption,
   Venue,
 } from '../types';
+import { VenueImage } from './VenueImage';
 
 interface VenueModalProps {
   venue: Venue | null;
@@ -199,6 +200,21 @@ export function VenueModal({
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y scroll-touch p-5 space-y-5">
             {step === 1 && (
               <>
+                {/* Venue Photo Preview */}
+                <div className="relative h-36 w-full overflow-hidden rounded-2xl border border-white/10">
+                  <VenueImage
+                    src={venue.imageUrl}
+                    alt={lang === 'ar' ? venue.nameAr : venue.nameEn}
+                    accentGradient={venue.accentGradient}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F1E]/85 via-transparent to-transparent" />
+                  <span className="absolute bottom-2.5 start-3 inline-flex items-center gap-1.5 rounded-full bg-[#A855F7]/25 border border-[#A855F7]/50 px-2.5 py-0.5 text-[11px] font-extrabold text-purple-200 backdrop-blur-md">
+                    <Crown className="h-3 w-3 text-[#A855F7]" />
+                    {t.vipRooms}
+                  </span>
+                </div>
+
                 {/* Hardware & Screen Specs */}
                 <section className="rounded-2xl border border-white/10 bg-[#131A33] p-4 space-y-2.5">
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#00E5FF] flex items-center gap-1.5">
@@ -225,16 +241,15 @@ export function VenueModal({
                   </div>
                 </section>
 
-                {/* Room Types & Pricing Selection */}
+                {/* VIP Rooms Selection (Single-Tier VIP Only) */}
                 <section className="space-y-3">
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
                     <Crown className="h-4 w-4 text-[#A855F7]" />
-                    {t.roomPricing}
+                    {t.vipRooms}
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {venue.rooms.map((room) => {
                       const isSelected = activeRoom.id === room.id;
-                      const isVip = room.type === 'vip';
                       return (
                         <button
                           key={room.id}
@@ -243,25 +258,13 @@ export function VenueModal({
                           onClick={() => setSelectedRoomId(room.id)}
                           className={`text-start rounded-2xl border p-4 transition-all cursor-pointer ${
                             isSelected
-                              ? isVip
-                                ? 'border-[#A855F7] bg-[#A855F7]/15 shadow-[0_0_20px_rgba(168,85,247,0.3)]'
-                                : 'border-[#00E5FF] bg-[#00E5FF]/12 shadow-[0_0_20px_rgba(0,229,255,0.25)]'
+                              ? 'border-[#A855F7] bg-[#A855F7]/15 shadow-[0_0_20px_rgba(168,85,247,0.3)]'
                               : 'border-white/10 bg-[#131A33] hover:border-white/25'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span
-                              className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
-                                isVip
-                                  ? 'bg-[#A855F7]/25 text-purple-200'
-                                  : 'bg-[#00E5FF]/15 text-[#00E5FF]'
-                              }`}
-                            >
-                              {isVip ? (
-                                <Crown className="h-3 w-3" />
-                              ) : (
-                                <Gamepad2 className="h-3 w-3" />
-                              )}
+                            <span className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-extrabold bg-[#A855F7]/25 text-purple-200">
+                              <Crown className="h-3 w-3" />
                               {room.console}
                             </span>
                             <span className="text-[11px] font-bold text-slate-400">
