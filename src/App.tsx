@@ -14,6 +14,7 @@ import { getCopy } from './data/translations';
 import {
   createInitialGamerPastHistory,
   createInitialPortalReservations,
+  createInitialVenueLoyalty,
   DEMO_GAMER_PROFILE,
   INITIAL_VENUES,
 } from './data/venues';
@@ -30,6 +31,7 @@ import type {
   PlayMode,
   ToastAlert,
   Venue,
+  VenueLoyalty,
 } from './types';
 import { playBookingNotificationSound } from './utils/sound';
 import { getNext7Days } from './utils/dates';
@@ -142,12 +144,18 @@ export function App() {
   const [showSplash, setShowSplash] = useState<boolean>(true);
   const [splashKey, setSplashKey] = useState<number>(0);
 
-  // Simulated Logged-In Gamer Account
-  const [gamer, setGamer] = useState<GamerProfile>(DEMO_GAMER_PROFILE);
+  // Simulated Logged-In Gamer Account, Per-Venue Loyalty, Wallet & Referrals
+  const [gamer] = useState<GamerProfile>(DEMO_GAMER_PROFILE);
   const [gamerActiveBookings, setGamerActiveBookings] = useState<BookingRecord[]>([]);
   const [gamerPastHistory, setGamerPastHistory] = useState<BookingRecord[]>(
     createInitialGamerPastHistory
   );
+  const [venueLoyalty, setVenueLoyalty] = useState<VenueLoyalty[]>(
+    createInitialVenueLoyalty
+  );
+  const [walletBalanceEgp, setWalletBalanceEgp] = useState<number>(100);
+  const [referralCount, setReferralCount] = useState<number>(3);
+  const referralCode = 'KARIM25';
 
   // Filters
   const [selectedDistrict, setSelectedDistrict] = useState<DistrictId>('all');
@@ -364,13 +372,40 @@ export function App() {
     mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Live sync from Gamer 3-Step Booking -> My Bookings + Cafe Reservations Portal
+  // Live sync from Gamer Paymob Checkout -> My Bookings + Cafe Reservations Portal + Per-Venue Loyalty + Wallet
   const handleConfirmBooking = useCallback(
     (booking: BookingRecord) => {
       playBookingNotificationSound();
       setGamerActiveBookings((prev) => [booking, ...prev]);
       setPortalReservations((prev) => [booking, ...prev]);
-      setGamer((prev) => ({ ...prev, loyaltyPoints: prev.loyaltyPoints + 20 }));
+
+      if (booking.walletUsedEgp && booking.walletUsedEgp > 0) {
+        setWalletBalanceEgp((prev) => Math.max(0, prev - (booking.walletUsedEgp ?? 0)));
+      }
+
+      const addedHours = booking.duration === 'open' ? 1 : booking.duration;
+      setVenueLoyalty((prev) => {
+        const exists = prev.some((v) => v.venueId === booking.venueId);
+        if (!exists) {
+          return [
+            {
+              venueId: booking.venueId,
+              venueNameEn: booking.venueNameEn,
+              venueNameAr: booking.venueNameAr,
+              hoursPlayed: addedHours,
+            },
+            ...prev,
+          ];
+        }
+        return prev.map((v) => {
+          if (v.venueId !== booking.venueId) return v;
+          const afterRedeem = booking.freeHourRedeemed
+            ? Math.max(0, v.hoursPlayed - 10)
+            : v.hoursPlayed;
+          return { ...v, hoursPlayed: afterRedeem + addedHours };
+        });
+      });
+
       setPortalUnreadCount((prev) => prev + 1);
 
       showToast({
@@ -384,6 +419,41 @@ export function App() {
     },
     [lang, showToast, t]
   );
+
+  const handleCopyReferralCode = useCallback(() => {
+    try {
+      navigator.clipboard?.writeText(referralCode);
+    } catch {
+      // ignore clipboard errors
+    }
+    showToast({
+      title: t.copiedToastTitle,
+      subtitle: t.copiedToastSub,
+      tone: 'emerald',
+    });
+  }, [referralCode, showToast, t]);
+
+  const handleSimulateReferral = useCallback(() => {
+    playBookingNotificationSound();
+    setReferralCount((prev) => {
+      const next = prev + 1;
+      if (next >= 5) {
+        setWalletBalanceEgp((w) => w + 100);
+        showToast({
+          title: t.referralRewardToastTitle,
+          subtitle: t.referralRewardToastSub,
+          tone: 'emerald',
+        });
+        return 0;
+      }
+      showToast({
+        title: t.referralProgressLabel(next),
+        subtitle: t.referralSubtitle(5 - next),
+        tone: 'purple',
+      });
+      return next;
+    });
+  }, [showToast, t]);
 
   // Cafe Portal: Check-In & Start Session
   const handleCheckInAndStart = (reservationId: string) => {
@@ -521,6 +591,7 @@ export function App() {
         onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
         onReplayIntro={handleReplayIntro}
         onOpenPitchCustomizer={() => setIsPitchModalOpen(true)}
+        onSimulateReferral={handleSimulateReferral}
         isPitchCustomized={pitchConfig.isCustomized}
       />
 
@@ -580,6 +651,16 @@ export function App() {
                 gamer={gamer}
                 activeBookings={gamerActiveBookings}
                 pastBookings={gamerPastHistory}
+                venueLoyalty={venueLoyalty}
+                walletBalanceEgp={walletBalanceEgp}
+                referralCode={referralCode}
+                referralCount={referralCount}
+                onClaimFreeHour={(venueId) => {
+                  setPreselectedSlotIdx(0);
+                  setSelectedVenueId(venueId);
+                }}
+                onCopyReferralCode={handleCopyReferralCode}
+                onSimulateReferral={handleSimulateReferral}
               />
             </motion.div>
           )}
@@ -614,7 +695,7 @@ export function App() {
         portalUnreadCount={portalUnreadCount}
       />
 
-      {/* Detailed Venue Profile & Single-Step Private Room Booking Modal */}
+      {/* Detailed Venue Profile, Deposit Checkout & Private Room Booking Modal */}
       {selectedVenue && (
         <VenueModal
           key={`${selectedVenue.id}-${preselectedSlotIdx}`}
@@ -625,6 +706,10 @@ export function App() {
           selectedDateIso={selectedDateIso}
           onSelectDate={setSelectedDateIso}
           initialTimeSlotIdx={preselectedSlotIdx}
+          walletBalanceEgp={walletBalanceEgp}
+          venueLoyaltyHours={
+            venueLoyalty.find((v) => v.venueId === selectedVenue.id)?.hoursPlayed ?? 0
+          }
           onClose={() => setSelectedVenueId(null)}
           onConfirmBooking={handleConfirmBooking}
           onJumpToCashier={() => handleSelectTab('portal')}

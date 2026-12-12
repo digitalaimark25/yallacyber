@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Globe, RotateCcw, Settings, Wrench } from 'lucide-react';
+import { Globe, RotateCcw, Settings, UserPlus, Wrench } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { getCopy } from '../data/translations';
 import type { Language } from '../types';
@@ -10,6 +10,7 @@ interface HeaderProps {
   onToggleLang: () => void;
   onReplayIntro: () => void;
   onOpenPitchCustomizer: () => void;
+  onSimulateReferral: () => void;
   isPitchCustomized: boolean;
 }
 
@@ -18,6 +19,7 @@ export function Header({
   onToggleLang,
   onReplayIntro,
   onOpenPitchCustomizer,
+  onSimulateReferral,
   isPitchCustomized,
 }: HeaderProps) {
   const t = getCopy(lang);
@@ -84,7 +86,7 @@ export function Header({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.96 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute end-0 mt-2 w-56 overflow-hidden rounded-2xl border border-white/15 bg-[#131A33] p-1.5 shadow-2xl z-50"
+                    className="absolute end-0 mt-2 w-60 overflow-hidden rounded-2xl border border-white/15 bg-[#131A33] p-1.5 shadow-2xl z-50"
                   >
                     <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                       {t.demoToolsTitle}
@@ -100,6 +102,18 @@ export function Header({
                     >
                       <Wrench className="h-4 w-4 text-[#A855F7]" />
                       <span>{t.pitchCustomizer}</span>
+                    </button>
+                    <button
+                      id="btn-simulate-referral-menu"
+                      type="button"
+                      onClick={() => {
+                        setIsDemoMenuOpen(false);
+                        onSimulateReferral();
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-100 hover:bg-emerald-500/20 hover:text-white transition-colors cursor-pointer"
+                    >
+                      <UserPlus className="h-4 w-4 text-emerald-400" />
+                      <span>{t.simulateReferralBtn}</span>
                     </button>
                     <button
                       id="btn-replay-intro"

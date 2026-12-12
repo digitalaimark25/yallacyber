@@ -1,4 +1,4 @@
-import type { BookingRecord, GamerProfile, Venue } from '../types';
+import type { BookingRecord, GamerProfile, Venue, VenueLoyalty } from '../types';
 import { getNext7Days } from '../utils/dates';
 
 export const DEMO_GAMER_PROFILE: GamerProfile = {
@@ -8,6 +8,29 @@ export const DEMO_GAMER_PROFILE: GamerProfile = {
   loyaltyPoints: 240,
   nextRewardPoints: 300,
 };
+
+export function createInitialVenueLoyalty(): VenueLoyalty[] {
+  return [
+    {
+      venueId: 'arena-x-korba',
+      venueNameEn: 'Arena X PlayStation Lounge',
+      venueNameAr: 'أرينا إكس بلايستيشن لاونج',
+      hoursPlayed: 10,
+    },
+    {
+      venueId: 'respawn-abbas',
+      venueNameEn: 'Respawn Gaming Lounge',
+      venueNameAr: 'ريسبون جيمنج لاونج',
+      hoursPlayed: 6,
+    },
+    {
+      venueId: 'overtime-sheraton',
+      venueNameEn: 'Overtime Gaming Cafe',
+      venueNameAr: 'أوفرتايم جيمنج كافيه',
+      hoursPlayed: 3,
+    },
+  ];
+}
 
 export const INITIAL_VENUES: Venue[] = [
   {

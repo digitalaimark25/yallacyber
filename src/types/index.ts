@@ -106,6 +106,11 @@ export interface BookingRecord {
   duration: BookingDuration;
   hourlyRateEgp: number;
   estimatedTotalEgp: number | null; // null when duration === 'open'
+  depositEgp?: number;
+  feeEgp?: number;
+  walletUsedEgp?: number;
+  paidNowEgp?: number;
+  freeHourRedeemed?: boolean;
   gamerNameEn: string;
   gamerNameAr: string;
   gamerPhone: string;
@@ -117,6 +122,13 @@ export interface BookingRecord {
   finalEgp?: number;
   dateLabelEn?: string;
   dateLabelAr?: string;
+}
+
+export interface VenueLoyalty {
+  venueId: string;
+  venueNameEn: string;
+  venueNameAr: string;
+  hoursPlayed: number;
 }
 
 export interface PitchConfig {
