@@ -379,7 +379,12 @@ export function CashierDashboard({
                       </span>
                       <span className="font-extrabold text-[#00E5FF] flex items-center gap-1 mt-0.5">
                         <Clock className="h-3.5 w-3.5 shrink-0" />
-                        {res.timeSlot}
+                        <span className="truncate">
+                          {lang === 'ar'
+                            ? res.bookingDateLabelAr
+                            : res.bookingDateLabelEn}{' '}
+                          • {res.timeSlot}
+                        </span>
                       </span>
                     </div>
                   </div>

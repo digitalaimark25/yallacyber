@@ -99,6 +99,9 @@ export interface BookingRecord {
   consoleLabel: string;
   controllerCount: ControllerCount;
   playMode: PlayMode;
+  bookingDateIso: string;
+  bookingDateLabelEn: string;
+  bookingDateLabelAr: string;
   timeSlot: string;
   duration: BookingDuration;
   hourlyRateEgp: number;

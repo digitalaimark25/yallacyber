@@ -14,15 +14,27 @@ import {
 import { useState } from 'react';
 import { CAIRO_DISTRICTS, DISTRICT_MAP } from '../data/locations';
 import { getCopy } from '../data/translations';
-import type { DistrictId, FeatureFilterId, Language, Venue } from '../types';
+import type {
+  DistrictId,
+  FeatureFilterId,
+  GamerProfile,
+  Language,
+  Venue,
+} from '../types';
+import type { DateOption } from '../utils/dates';
+import { DateStrip } from './DateStrip';
 import { LocationFilter } from './LocationFilter';
 import { VenueCard } from './VenueCard';
 import { VenueImage } from './VenueImage';
 
 interface ExploreHomeProps {
   lang: Language;
+  gamer: GamerProfile;
   venues: Venue[];
   filteredVenues: Venue[];
+  days: DateOption[];
+  selectedDateIso: string;
+  onSelectDate: (iso: string) => void;
   selectedDistrict: DistrictId;
   selectedSubArea: string;
   activeFeatures: FeatureFilterId[];
@@ -32,15 +44,19 @@ interface ExploreHomeProps {
   onToggleFeature: (id: FeatureFilterId) => void;
   onSearchChange: (q: string) => void;
   onResetFilters: () => void;
-  onSelectVenue: (venue: Venue) => void;
+  onSelectVenue: (venue: Venue, preselectedSlotIdx?: number) => void;
   onGoToBookings: () => void;
   onLocationModalChange?: (isOpen: boolean) => void;
 }
 
 export function ExploreHome({
   lang,
+  gamer,
   venues,
   filteredVenues,
+  days,
+  selectedDateIso,
+  onSelectDate,
   selectedDistrict,
   selectedSubArea,
   activeFeatures,
@@ -69,6 +85,9 @@ export function ExploreHome({
   };
 
   const ArrowIcon = lang === 'ar' ? ChevronLeft : ChevronRight;
+  const firstName =
+    lang === 'ar' ? gamer.nameAr.split(' ')[0] : gamer.nameEn.split(' ')[0];
+
   const currentDistrict = DISTRICT_MAP[selectedDistrict];
   const currentSubArea = currentDistrict?.subAreas.find(
     (s) => s.id === selectedSubArea
@@ -87,25 +106,27 @@ export function ExploreHome({
           ? `${currentDistrict.ar} • القاهرة`
           : `${currentDistrict.en} • Cairo`;
 
-  // Featured Venue = first matching venue (or #1 featured)
   const featuredVenue = filteredVenues[0] ?? venues[0];
-  const carouselVenues =
-    filteredVenues.length > 0 ? filteredVenues : venues;
+  const carouselVenues = filteredVenues.length > 0 ? filteredVenues : venues;
   const nearestAvailableVenue =
     venues.find((v) => v.availableNow > 0) ?? venues[0];
 
   const isSearching = searchQuery.trim().length > 0 || showAllList;
 
   return (
-    <div className="space-y-5">
-      {/* Location Selector Pill + Compact Search Bar */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
+    <div className="space-y-4">
+      {/* Greeting & Location Row (Dedicated Full-Width Row Below Top Bar) */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-lg sm:text-xl font-black text-white">
+          {t.greeting(firstName)}
+        </h1>
+
+        <div className="flex items-center gap-2">
           <button
             id="btn-open-location-picker"
             type="button"
             onClick={openLocationPicker}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#00E5FF]/35 bg-[#131A33] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-[0_0_14px_rgba(0,229,255,0.16)] hover:border-[#00E5FF] transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#00E5FF]/35 bg-[#131A33] px-3 py-1.5 text-xs font-extrabold text-white shadow-[0_0_14px_rgba(0,229,255,0.16)] hover:border-[#00E5FF] transition-all cursor-pointer"
           >
             <MapPin className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" />
             <span>{locationLabel}</span>
@@ -122,32 +143,41 @@ export function ExploreHome({
             </button>
           )}
         </div>
-
-        {/* Compact Search Bar */}
-        {!showAllList && (
-          <div className="relative w-full">
-            <Search className="pointer-events-none absolute top-1/2 -translate-y-1/2 start-3.5 h-4 w-4 text-slate-400" />
-            <input
-              id="input-home-search"
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder={t.searchPlaceholder}
-              className="w-full rounded-2xl border border-white/10 bg-[#131A33] py-2.5 ps-10 pe-10 text-sm text-white placeholder:text-slate-400 focus:border-[#00E5FF]/60 focus:outline-none focus:ring-2 focus:ring-[#00E5FF]/20 transition-all"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => onSearchChange('')}
-                aria-label="Clear search"
-                className="absolute top-1/2 -translate-y-1/2 end-2.5 rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-        )}
       </div>
+
+      {/* Compact Search Bar */}
+      {!showAllList && (
+        <div className="relative w-full">
+          <Search className="pointer-events-none absolute top-1/2 -translate-y-1/2 start-3.5 h-4 w-4 text-slate-400" />
+          <input
+            id="input-home-search"
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder={t.searchPlaceholder}
+            className="w-full rounded-2xl border border-white/10 bg-[#131A33] py-2.5 ps-10 pe-10 text-sm text-white placeholder:text-slate-400 focus:border-[#00E5FF]/60 focus:outline-none focus:ring-2 focus:ring-[#00E5FF]/20 transition-all"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => onSearchChange('')}
+              aria-label="Clear search"
+              className="absolute top-1/2 -translate-y-1/2 end-2.5 rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* 7-Day Horizontal Date Picker Strip */}
+      <DateStrip
+        lang={lang}
+        days={days}
+        selectedDateIso={selectedDateIso}
+        onSelectDate={onSelectDate}
+        edgeFlush
+      />
 
       {/* Full Filterable Vertical List ("See all" or active search) */}
       {isSearching ? (
@@ -176,7 +206,8 @@ export function ExploreHome({
                   key={venue.id}
                   venue={venue}
                   lang={lang}
-                  onSelect={onSelectVenue}
+                  onSelect={(v) => onSelectVenue(v)}
+                  onSelectTimeSlot={(v, slotIdx) => onSelectVenue(v, slotIdx)}
                 />
               ))}
             </section>
@@ -197,14 +228,14 @@ export function ExploreHome({
         </div>
       ) : (
         <>
-          {/* Featured Venue Hero Card (Large Full-Bleed Photo Card) */}
+          {/* Featured Venue Hero Card (2-line wrapped title, never truncated) */}
           <motion.section
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
             onClick={() => onSelectVenue(featuredVenue)}
             id="featured-venue-hero"
-            className="group relative h-56 sm:h-64 w-full overflow-hidden rounded-2xl border border-white/15 bg-[#131A33] shadow-[0_16px_40px_-14px_rgba(0,229,255,0.28)] cursor-pointer"
+            className="group relative h-60 sm:h-68 w-full overflow-hidden rounded-2xl border border-white/15 bg-[#131A33] shadow-[0_16px_40px_-14px_rgba(0,229,255,0.28)] cursor-pointer"
           >
             <VenueImage
               src={featuredVenue.imageUrl}
@@ -212,8 +243,7 @@ export function ExploreHome({
               accentGradient={featuredVenue.accentGradient}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
-            {/* Dark Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F1E] via-[#0B0F1E]/55 to-black/25" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F1E] via-[#0B0F1E]/60 to-black/25" />
 
             {/* Top Distance & Rating Badges */}
             <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between gap-2">
@@ -228,13 +258,13 @@ export function ExploreHome({
               </span>
             </div>
 
-            {/* Bottom Overlay Content + Glowing Cyan CTA */}
+            {/* Bottom Overlay Content: 2-line wrapped title + Subtitle + See Times CTA */}
             <div className="absolute bottom-3.5 inset-x-3.5 flex items-end justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <h2 className="text-lg sm:text-2xl font-black text-white truncate">
+                <h2 className="text-lg sm:text-2xl font-black text-white leading-snug line-clamp-2">
                   {lang === 'ar' ? featuredVenue.nameAr : featuredVenue.nameEn}
                 </h2>
-                <p className="mt-0.5 text-xs sm:text-sm font-bold text-slate-200 tabular-nums">
+                <p className="mt-1 text-xs sm:text-sm font-bold text-slate-200 tabular-nums">
                   {lang === 'ar'
                     ? `${DISTRICT_MAP[featuredVenue.districtId].ar} • ${t.startingFrom} ${featuredVenue.startingPriceEgp} ${t.egpPerHr}`
                     : `${DISTRICT_MAP[featuredVenue.districtId].en} • ${t.startingFrom} ${featuredVenue.startingPriceEgp} ${t.egpPerHr}`}
@@ -255,7 +285,7 @@ export function ExploreHome({
             </div>
           </motion.section>
 
-          {/* Horizontal "Venues Near You" Carousel */}
+          {/* Horizontal "Venues Near You" Carousel (Edge-aligned padding) */}
           <section className="space-y-3" aria-label={t.venuesNearYou}>
             <div className="flex items-center justify-between">
               <h2 className="text-base sm:text-lg font-black text-white">
@@ -272,7 +302,7 @@ export function ExploreHome({
               </button>
             </div>
 
-            <div className="flex w-full max-w-full min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-4 touch-pan-x no-scrollbar pb-1">
+            <div className="-mx-3.5 sm:-mx-6 px-3.5 sm:px-6 scroll-px-3.5 sm:scroll-px-6 flex overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-4 touch-pan-x no-scrollbar pb-1">
               {carouselVenues.map((venue) => {
                 const district = DISTRICT_MAP[venue.districtId];
                 const isAvailable = venue.availableNow > 0;
@@ -398,11 +428,9 @@ export function ExploreHome({
               className="w-full max-w-md max-h-[85dvh] flex flex-col overflow-hidden overscroll-contain rounded-t-3xl sm:rounded-3xl border border-white/15 bg-[#131A33] shadow-2xl"
             >
               <div className="shrink-0 flex items-center justify-between border-b border-white/10 px-5 py-4">
-                <div>
-                  <h3 className="text-base font-black text-white">
-                    {t.locationPickerSub}
-                  </h3>
-                </div>
+                <h3 className="text-base font-black text-white">
+                  {t.locationPickerSub}
+                </h3>
                 <button
                   type="button"
                   onClick={closeLocationPicker}
@@ -414,7 +442,6 @@ export function ExploreHome({
               </div>
 
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y scroll-touch p-5 space-y-4">
-                {/* Main Districts */}
                 <div className="flex flex-wrap gap-2">
                   {CAIRO_DISTRICTS.map((d) => {
                     const active = selectedDistrict === d.id;
@@ -441,7 +468,6 @@ export function ExploreHome({
                   })}
                 </div>
 
-                {/* Micro-Neighborhoods when a district is selected */}
                 {currentDistrict.subAreas.length > 0 && (
                   <div className="space-y-2 border-t border-white/10 pt-4">
                     <div className="flex flex-wrap gap-2">

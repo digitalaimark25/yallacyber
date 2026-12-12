@@ -157,6 +157,7 @@ export function MyBookingsView({
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
                   <span className="inline-flex items-center gap-1 rounded-lg bg-[#0B0F1E] px-2 py-1 text-slate-200">
                     <Clock className="h-3 w-3 text-[#00E5FF]" />
+                    {lang === 'ar' ? bk.bookingDateLabelAr : bk.bookingDateLabelEn} •{' '}
                     {bk.timeSlot}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-lg bg-[#0B0F1E] px-2 py-1 text-slate-200">

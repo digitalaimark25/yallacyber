@@ -32,6 +32,7 @@ import type {
   Venue,
 } from './types';
 import { playBookingNotificationSound } from './utils/sound';
+import { getNext7Days } from './utils/dates';
 
 const DEFAULT_PITCH_CONFIG: PitchConfig = {
   cafeNameEn: INITIAL_VENUES[0].nameEn,
@@ -158,8 +159,11 @@ export function App() {
   const [pitchConfig, setPitchConfig] = useState<PitchConfig>(loadPitchConfig);
   const [isPitchModalOpen, setIsPitchModalOpen] = useState<boolean>(false);
 
-  // Venue detail modal
+  // 7-Day Date Strip & Venue detail modal
+  const days = useMemo(() => getNext7Days(), []);
+  const [selectedDateIso, setSelectedDateIso] = useState<string>(() => getNext7Days()[0].iso);
   const [selectedVenueId, setSelectedVenueId] = useState<string | null>(null);
+  const [preselectedSlotIdx, setPreselectedSlotIdx] = useState<number>(0);
 
   // Strict Reservations-Only Cafe Portal state
   const [portalReservations, setPortalReservations] = useState<BookingRecord[]>(
@@ -452,6 +456,9 @@ export function App() {
       consoleLabel: tpl.consoleLabel,
       controllerCount: tpl.controllerCount,
       playMode: tpl.playMode,
+      bookingDateIso: days[0].iso,
+      bookingDateLabelEn: days[0].fullLabelEn,
+      bookingDateLabelAr: days[0].fullLabelAr,
       timeSlot: slot,
       duration: tpl.duration,
       hourlyRateEgp: tpl.hourlyRateEgp,
@@ -522,10 +529,9 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Slim Single-Row Sticky Header with Greeting */}
+      {/* Slim Single-Row Sticky Header */}
       <Header
         lang={lang}
-        gamer={gamer}
         onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
         onReplayIntro={handleReplayIntro}
         onOpenPitchCustomizer={() => setIsPitchModalOpen(true)}
@@ -547,8 +553,12 @@ export function App() {
             >
               <ExploreHome
                 lang={lang}
+                gamer={gamer}
                 venues={venues}
                 filteredVenues={filteredVenues}
+                days={days}
+                selectedDateIso={selectedDateIso}
+                onSelectDate={setSelectedDateIso}
                 selectedDistrict={selectedDistrict}
                 selectedSubArea={selectedSubArea}
                 activeFeatures={activeFeatures}
@@ -558,7 +568,10 @@ export function App() {
                 onToggleFeature={handleToggleFeature}
                 onSearchChange={setSearchQuery}
                 onResetFilters={handleResetFilters}
-                onSelectVenue={(v) => setSelectedVenueId(v.id)}
+                onSelectVenue={(v, slotIdx) => {
+                  setPreselectedSlotIdx(slotIdx ?? 0);
+                  setSelectedVenueId(v.id);
+                }}
                 onGoToBookings={() => handleSelectTab('bookings')}
                 onLocationModalChange={setIsLocationModalOpen}
               />
@@ -602,7 +615,7 @@ export function App() {
         </div>
       </main>
 
-      {/* Fixed Bottom Navigation Bar (shrink-0) */}
+      {/* Fixed Bottom Navigation Bar */}
       <BottomNav
         lang={lang}
         activeTab={activeTab}
@@ -611,13 +624,17 @@ export function App() {
         portalUnreadCount={portalUnreadCount}
       />
 
-      {/* Detailed Venue Profile & 3-Step Instant Booking Modal */}
+      {/* Detailed Venue Profile & Single-Step Private Room Booking Modal */}
       {selectedVenue && (
         <VenueModal
-          key={selectedVenue.id}
+          key={`${selectedVenue.id}-${preselectedSlotIdx}`}
           venue={selectedVenue}
           lang={lang}
           gamer={gamer}
+          days={days}
+          selectedDateIso={selectedDateIso}
+          onSelectDate={setSelectedDateIso}
+          initialTimeSlotIdx={preselectedSlotIdx}
           onClose={() => setSelectedVenueId(null)}
           onConfirmBooking={handleConfirmBooking}
           onJumpToCashier={() => handleSelectTab('portal')}
