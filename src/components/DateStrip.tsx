@@ -18,6 +18,7 @@ export function DateStrip({
 }: DateStripProps) {
   return (
     <div
+      key={`datestrip-${lang}`}
       role="listbox"
       aria-label={lang === 'ar' ? 'اختار اليوم' : 'Select Date'}
       className={`flex items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar py-0.5 ${

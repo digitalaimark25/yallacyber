@@ -302,7 +302,10 @@ export function ExploreHome({
               </button>
             </div>
 
-            <div className="-mx-3.5 sm:-mx-6 px-4 scroll-px-4 flex overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-3.5 no-scrollbar pb-1">
+            <div
+              key={`venues-carousel-${lang}`}
+              className="-mx-3.5 sm:-mx-6 px-4 scroll-px-4 flex overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-3.5 no-scrollbar pb-1"
+            >
               {carouselVenues.map((venue) => {
                 const district = DISTRICT_MAP[venue.districtId];
                 const isAvailable = venue.availableNow > 0;
