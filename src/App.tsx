@@ -62,7 +62,7 @@ interface SimulatedBookingTemplate {
   gamerNameAr: string;
   gamerNameEn: string;
   phone: string;
-  roomType: 'open' | 'vip';
+  roomType: 'standard' | 'vip';
   roomLabelAr: string;
   roomLabelEn: string;
   consoleLabel: string;
@@ -94,9 +94,9 @@ const SIMULATED_BOOKINGS: SimulatedBookingTemplate[] = [
     gamerNameAr: 'عمر خالد',
     gamerNameEn: 'Omar Khaled',
     phone: '0114 502 6711',
-    roomType: 'open',
-    roomLabelAr: 'PS5 صالة 4',
-    roomLabelEn: 'PS5 Open 4',
+    roomType: 'standard',
+    roomLabelAr: 'غرفة خاصة 4 (PS5)',
+    roomLabelEn: 'Private Room 4 (PS5)',
     consoleLabel: 'PS5',
     playMode: 'single',
     controllerCount: 2,
@@ -124,9 +124,9 @@ const SIMULATED_BOOKINGS: SimulatedBookingTemplate[] = [
     gamerNameAr: 'زياد محمد',
     gamerNameEn: 'Ziad Mohamed',
     phone: '0109 331 5904',
-    roomType: 'open',
-    roomLabelAr: 'PS5 صالة 1',
-    roomLabelEn: 'PS5 Open 1',
+    roomType: 'standard',
+    roomLabelAr: 'غرفة خاصة 1 (PS5)',
+    roomLabelEn: 'Private Room 1 (PS5)',
     consoleLabel: 'PS5',
     playMode: 'multi',
     controllerCount: 4,

@@ -41,7 +41,7 @@ export interface District {
 
 export interface RoomOption {
   id: string;
-  type: 'open' | 'vip';
+  type: 'standard' | 'vip';
   nameEn: string;
   nameAr: string;
   console: 'PS5 Pro' | 'PS5' | 'PS4 Pro';
@@ -92,7 +92,7 @@ export interface BookingRecord {
   venueNameEn: string;
   venueNameAr: string;
   roomId: string;
-  roomType: 'open' | 'vip';
+  roomType: 'standard' | 'vip';
   roomLabelEn: string;
   roomLabelAr: string;
   consoleLabel: string;

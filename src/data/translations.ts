@@ -23,8 +23,8 @@ export const TRANSLATIONS = {
       n === 0
         ? 'كله مشغول دلوقتي'
         : n === 1
-          ? 'جهاز واحد فاضي دلوقتي'
-          : `${n} أجهزة فاضية دلوقتي`,
+          ? 'غرفة واحدة فاضية دلوقتي'
+          : `${n} غرف فاضية دلوقتي`,
     bookNow: 'احجز',
     noResultsTitle: 'مفيش سايبر مطابق للفلتر ده دلوقتي',
     noResultsSub: 'جرّب تغيّر المنطقة أو تشيل فلتر من الفلاتر اللي فوق.',
@@ -143,8 +143,8 @@ export const TRANSLATIONS = {
       n === 0
         ? 'Fully Booked Now'
         : n === 1
-          ? '1 Console Open Now'
-          : `${n} Consoles Open Now`,
+          ? '1 Room Available Now'
+          : `${n} Rooms Available Now`,
     bookNow: 'Book',
     noResultsTitle: 'No lounges match your filters right now',
     noResultsSub: 'Try switching the neighborhood or clearing one of the quick filters.',
