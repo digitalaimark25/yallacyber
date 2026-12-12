@@ -114,7 +114,7 @@ export function ExploreHome({
   const isSearching = searchQuery.trim().length > 0 || showAllList;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Greeting & Location Row (Dedicated Full-Width Row Below Top Bar) */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-lg sm:text-xl font-black text-white">
@@ -235,7 +235,7 @@ export function ExploreHome({
             transition={{ duration: 0.25 }}
             onClick={() => onSelectVenue(featuredVenue)}
             id="featured-venue-hero"
-            className="group relative h-60 sm:h-68 w-full overflow-hidden rounded-2xl border border-white/15 bg-[#131A33] shadow-[0_16px_40px_-14px_rgba(0,229,255,0.28)] cursor-pointer"
+            className="group relative h-[185px] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#131A33] shadow-[0_16px_40px_-14px_rgba(0,229,255,0.28)] cursor-pointer"
           >
             <VenueImage
               src={featuredVenue.imageUrl}
@@ -302,7 +302,7 @@ export function ExploreHome({
               </button>
             </div>
 
-            <div className="-mx-3.5 sm:-mx-6 px-4 scroll-px-4 flex overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-4 no-scrollbar pb-1">
+            <div className="-mx-3.5 sm:-mx-6 px-4 scroll-px-4 flex overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory gap-3.5 no-scrollbar pb-1">
               {carouselVenues.map((venue) => {
                 const district = DISTRICT_MAP[venue.districtId];
                 const isAvailable = venue.availableNow > 0;
@@ -314,7 +314,7 @@ export function ExploreHome({
                     className="group w-[270px] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#131A33] hover:border-[#00E5FF]/50 transition-all cursor-pointer"
                   >
                     {/* Top Venue Photo */}
-                    <div className="relative h-36 w-full overflow-hidden">
+                    <div className="relative h-[120px] w-full overflow-hidden">
                       <VenueImage
                         src={venue.imageUrl}
                         alt={lang === 'ar' ? venue.nameAr : venue.nameEn}
@@ -347,7 +347,7 @@ export function ExploreHome({
                     </div>
 
                     {/* Clean Card Body */}
-                    <div className="p-3.5 space-y-1.5">
+                    <div className="p-3 space-y-1">
                       <h3 className="text-sm font-black text-white truncate group-hover:text-[#00E5FF] transition-colors">
                         {lang === 'ar' ? venue.nameAr : venue.nameEn}
                       </h3>

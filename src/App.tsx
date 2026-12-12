@@ -533,7 +533,7 @@ export function App() {
             : 'overflow-y-auto overflow-x-hidden overscroll-y-contain'
         }`}
       >
-        <div className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pt-4 pb-[76px]">
+        <div className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pt-3 pb-[110px]">
           {activeTab === 'explore' && (
             <motion.div
               key="tab-explore"
