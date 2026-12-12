@@ -369,8 +369,25 @@ export function App() {
     if (tab === 'portal') {
       setPortalUnreadCount(0);
     }
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
     mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    const resetWindowScroll = () => {
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+    window.addEventListener('focusout', resetWindowScroll);
+    window.addEventListener('scroll', resetWindowScroll, { passive: true });
+    return () => {
+      window.removeEventListener('focusout', resetWindowScroll);
+      window.removeEventListener('scroll', resetWindowScroll);
+    };
+  }, []);
 
   // Live sync from Gamer Paymob Checkout -> My Bookings + Cafe Reservations Portal + Per-Venue Loyalty + Wallet
   const handleConfirmBooking = useCallback(
@@ -604,7 +621,10 @@ export function App() {
             : 'overflow-y-auto overflow-x-hidden overscroll-y-contain'
         }`}
       >
-        <div className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pt-3 pb-[120px]">
+        <div
+          className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pb-[120px]"
+          style={{ paddingTop: 'calc(max(12px, env(safe-area-inset-top)) + 64px)' }}
+        >
           {activeTab === 'explore' && (
             <motion.div
               key="tab-explore"

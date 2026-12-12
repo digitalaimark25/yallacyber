@@ -39,7 +39,7 @@ export function Header({
 
   return (
     <header
-      className="shrink-0 z-30 border-b border-white/10 bg-[#0B0F1E]/95 backdrop-blur-xl pb-2"
+      className="fixed top-0 left-0 right-0 z-30 border-b border-white/10 bg-[#0B0F1E]/95 backdrop-blur-xl pb-2"
       style={{ paddingTop: 'max(12px, env(safe-area-inset-top))' }}
     >
       <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
