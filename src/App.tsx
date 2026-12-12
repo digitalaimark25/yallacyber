@@ -361,7 +361,7 @@ export function App() {
     if (tab === 'portal') {
       setPortalUnreadCount(0);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Live sync from Gamer 3-Step Booking -> My Bookings + Cafe Reservations Portal
@@ -488,23 +488,9 @@ export function App() {
     isPortalModalOpen ||
     isLocationModalOpen;
 
-  useEffect(() => {
-    if (isAnyModalOpen) {
-      document.documentElement.style.overflow = 'hidden';
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
-    };
-  }, [isAnyModalOpen]);
-
   if (mobileBrowserPlatform) {
     return (
-      <div className="min-h-screen w-full flex flex-col bg-[#0B0F1E] text-slate-100">
+      <div className="h-full w-full flex flex-col overflow-hidden bg-[#0B0F1E] text-slate-100">
         <AnimatePresence>
           {showSplash && (
             <SplashScreen key={splashKey} onComplete={() => setShowSplash(false)} />
@@ -521,7 +507,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#0B0F1E] text-slate-100">
+    <div className="h-full w-full flex flex-col overflow-hidden bg-[#0B0F1E] text-slate-100">
       {/* 1.6s Animated Splash Screen */}
       <AnimatePresence>
         {showSplash && (
@@ -529,7 +515,7 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Slim Single-Row Sticky Header */}
+      {/* Slim Single-Row Header */}
       <Header
         lang={lang}
         onToggleLang={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
@@ -538,12 +524,16 @@ export function App() {
         isPitchCustomized={pitchConfig.isCustomized}
       />
 
-      {/* Main Content Area (cleared above fixed BottomNav) */}
+      {/* Main Scrollable Feed */}
       <main
         ref={mainScrollRef}
-        className={`flex-1 w-full ${isAnyModalOpen ? 'pointer-events-none' : ''}`}
+        className={`flex-1 min-h-0 w-full scroll-touch ${
+          isAnyModalOpen
+            ? 'overflow-hidden'
+            : 'overflow-y-auto overflow-x-hidden overscroll-y-contain'
+        }`}
       >
-        <div className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pt-4 pb-24">
+        <div className="mx-auto w-full max-w-6xl min-w-0 px-3.5 sm:px-6 pt-4 pb-[72px]">
           {activeTab === 'explore' && (
             <motion.div
               key="tab-explore"

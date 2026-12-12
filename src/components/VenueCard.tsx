@@ -102,7 +102,7 @@ export function VenueCard({
 
       {/* Quick-Tap Time Slot Pills for Selected Date */}
       {onSelectTimeSlot && (
-        <div className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar touch-pan-x pt-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar pt-0.5">
           <Clock className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" />
           {previewSlots.map((slot, idx) => (
             <button

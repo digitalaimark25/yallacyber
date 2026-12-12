@@ -695,7 +695,7 @@ export function CashierDashboard({
       <AnimatePresence>
         {pinTarget && (
           <div
-            className="fixed inset-0 z-50 flex h-full items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-hidden touch-none safe-top"
+            className="fixed inset-0 z-50 flex h-full items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-hidden safe-top"
             onClick={closePinModal}
           >
             <motion.div
@@ -704,7 +704,7 @@ export function CashierDashboard({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 16 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm max-h-[90dvh] flex flex-col overflow-hidden overscroll-contain rounded-3xl border border-[#00E5FF]/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(0,229,255,0.35)]"
+              className="w-full max-w-sm max-h-[90dvh] flex flex-col overflow-hidden overscroll-contain rounded-3xl border border-[#00E5FF]/45 bg-[#131A33] shadow-[0_20px_60px_-10px_rgba(0,229,255,0.35)] pointer-events-auto"
             >
               <div className="shrink-0 flex items-start justify-between border-b border-white/10 bg-gradient-to-r from-[#00E5FF]/15 to-[#A855F7]/15 px-5 py-4">
                 <div className="flex items-center gap-2.5">
@@ -729,7 +729,7 @@ export function CashierDashboard({
                 </button>
               </div>
 
-              <div className="p-5 space-y-4">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain p-5 space-y-4">
                 <p className="text-center text-xs sm:text-sm font-bold text-slate-200">
                   {t.pinModalSub}
                 </p>
@@ -753,15 +753,18 @@ export function CashierDashboard({
                       ref={(el) => {
                         pinInputRefs.current[idx] = el;
                       }}
-                      type="text"
+                      type="tel"
                       inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete="one-time-code"
                       maxLength={1}
                       value={digit}
+                      onFocus={(e) => e.currentTarget.select()}
                       onChange={(e) => handlePinDigitChange(idx, e.target.value)}
                       onKeyDown={(e) => handlePinKeyDown(idx, e)}
                       onPaste={handlePinPaste}
                       aria-label={`PIN digit ${idx + 1}`}
-                      className={`h-14 w-12 sm:h-16 sm:w-14 rounded-2xl border-2 bg-[#0B0F1E] text-center font-mono text-2xl sm:text-3xl font-black focus:outline-none transition-all ${
+                      className={`h-14 w-12 sm:h-16 sm:w-14 rounded-2xl border-2 bg-[#0B0F1E] text-center font-mono text-2xl sm:text-3xl font-black focus:outline-none transition-all cursor-text ${
                         pinError
                           ? 'border-rose-500 text-rose-300 shadow-[0_0_16px_rgba(244,63,94,0.4)]'
                           : digit

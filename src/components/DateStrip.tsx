@@ -20,10 +20,8 @@ export function DateStrip({
     <div
       role="listbox"
       aria-label={lang === 'ar' ? 'اختار اليوم' : 'Select Date'}
-      className={`flex items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain touch-pan-x no-scrollbar py-0.5 ${
-        edgeFlush
-          ? '-mx-3.5 sm:-mx-6 px-3.5 sm:px-6 scroll-px-3.5 sm:scroll-px-6'
-          : 'w-full'
+      className={`flex items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar py-0.5 ${
+        edgeFlush ? '-mx-3.5 sm:-mx-6 px-4 scroll-px-4' : 'w-full'
       }`}
     >
       {days.map((day) => {
