@@ -52,7 +52,7 @@ export function BottomNav({
     <nav
       id="yalla-bottom-nav"
       aria-label="Primary Navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 h-[58px] px-4 py-1 flex items-center justify-around bg-[#0B0F1E]/95 backdrop-blur-md border-t border-white/10"
+      className="fixed bottom-0 left-0 right-0 z-40 h-[66px] px-4 pt-1.5 pb-3 flex items-center justify-around bg-[#0B0F1E]/95 backdrop-blur-md border-t border-white/10"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;

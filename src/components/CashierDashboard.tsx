@@ -219,7 +219,7 @@ export function CashierDashboard({
   };
 
   return (
-    <div className="space-y-7 pb-14">
+    <div className="space-y-7 pb-2">
       {/* Cafe Reservations-Only Portal Header */}
       <section className="relative overflow-hidden rounded-3xl border border-[#A855F7]/35 bg-gradient-to-br from-[#131A33] via-[#151B3A] to-[#231445] p-5 sm:p-6 shadow-[0_12px_40px_-14px_rgba(168,85,247,0.35)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

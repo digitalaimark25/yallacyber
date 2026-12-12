@@ -46,7 +46,7 @@ export function MyBookingsView({
   const remainingPts = Math.max(0, gamer.nextRewardPoints - gamer.loyaltyPoints);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 pb-8">
+    <div className="mx-auto max-w-2xl space-y-6 pb-2">
       {/* Simulated Logged-In Gamer Profile & Loyalty Card */}
       <section className="rounded-3xl border border-[#00E5FF]/30 bg-gradient-to-br from-[#131A33] via-[#151D3B] to-[#231445] p-5 space-y-4 shadow-[0_10px_30px_-12px_rgba(0,229,255,0.28)]">
         <div className="flex items-center gap-3.5">
